@@ -4,7 +4,6 @@
   --runbox-user-defined-variables: #3d97bf;
   --runbox-button-background: var(--vscode-button-background);
   --runbox-button-border: var(--vscode-button-border);
-  --runbox-button-secondaryBorder: var(--vscode-button-secondaryBorder);
   --runbox-button-foreground: var(--vscode-button-foreground);
   --runbox-button-hoverBackground: var(--vscode-button-hoverBackground);
   --runbox-button-secondaryBackground: var(--vscode-button-secondaryBackground);
@@ -649,7 +648,7 @@ textarea {
 .btn.secondary {
   background: var(--runbox-button-secondaryBackground);
   color: var(--runbox-button-secondaryForeground);
-  border-color: var(--runbox-button-secondaryBorder);
+  border-color: color-mix(in srgb, var(--runbox-editor-background) 83%, var(--runbox-foreground));
 }
 
 .btn.success {
@@ -660,11 +659,6 @@ textarea {
 .btn.danger {
   background: color-mix(in srgb, #d1242f 72%, var(--runbox-editor-background));
   color: #fff;
-}
-
-.btn.action {
-  background: var(--runbox-button-secondaryBackground);
-  color: var(--runbox-button-secondaryForeground);
 }
 
 .btn.primary:hover:not(:disabled) {
@@ -685,11 +679,6 @@ textarea {
 .btn.danger:hover:not(:disabled) {
   background: color-mix(in srgb, #d1242f 92%, var(--runbox-editor-background));
   color: #fff;
-}
-
-.btn.action:hover:not(:disabled) {
-  background: var(--runbox-button-secondaryHoverBackground);
-  color: var(--runbox-button-secondaryForeground);
 }
 
 #btn-confirm-run-variables {
