@@ -5,7 +5,7 @@ All dropdowns use `renderCustomSelect()` + `bindCustomSelect()` from `media/util
 | Location | `wrapperId` | File |
 | - | - | - |
 | Commands Tab — category | `custom-category-select` | `media/tabs/commands.js` |
-| Commands Tab — column toggle | `col-toggle-wrap` | `media/tabs/commands.js` |
+| Commands Tab — column toggle | `col-toggle-wrap` | `media/tabs/commands.js` — menu of checkboxes in two sections: table columns (`data-col-group="column"`) and row action buttons (`data-col-group="action"`) |
 | Run Confirm Modal — shell | `shell-selector-wrap` | `media/modals/run-confirm.js` |
 | Command Form (Add + Edit) - category | `command-form-category-wrap` | `media/modals/command-form.js` |
 | AI Settings Modal — provider | `ai-provider-select-wrap` | `media/modals/ai-settings.js` |

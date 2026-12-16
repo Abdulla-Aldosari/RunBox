@@ -123,14 +123,16 @@ Buttons rendered per command row by `renderActionsCell()` in `media/utils.js`. T
 | CSS Class | Purpose | Availability |
 | - | - | - |
 | `.btn-run` | Open the run confirmation modal for the command | All tabs |
-| `.btn-copy` | Copy the command text to clipboard | All tabs |
-| `.btn-use` | Paste the command into the active terminal input (disabled for multi-line commands) | All tabs |
+| `.btn-copy` | Copy the command text to clipboard | All tabs; hideable (`copy`) |
+| `.btn-use` | Paste the command into the active terminal input (disabled for multi-line commands) | All tabs; hideable (`insert`) |
 | `.btn-edit` | Open the edit command form | Commands tab only (`showEdit: true`) |
 | `.btn-delete-command` | Open the delete confirmation modal for the command | Commands tab only (`showDelete: true`) |
-| `.btn-add-favorite` | Add command to favorites; left-click = quick add to current scope, CTRL+click = open manage panel | Commands + Recent tabs (`favoriteStyle: "favorite"`) |
+| `.btn-add-favorite` | Add command to favorites; left-click = quick add to current scope, CTRL+click = open manage panel | Commands + Recent tabs (`favoriteStyle: "favorite"`); hideable (`favorite`) |
 | `.btn-unfavorite` | Remove command from favorites; left-click = confirmation modal, CTRL+click = open manage panel | Favorites tab (`favoriteStyle: "unfavorite"`) |
 | `.btn-goto-command` | Navigate to the command in the Commands tab and highlight its row | Recent + Favorites tabs (`showGoto: true`) |
-| `.btn-explain` | Open the AI Explain modal for the command in the `runBox.aiExplainLanguage` language; CTRL/Cmd+click opens a language picker first. Sends the raw command text to `explainWithAI` and displays the Markdown result. Uses `data-command` attribute (raw command template) | Commands tab only (`showEdit: true`) |
+| `.btn-explain` | Open the AI Explain modal for the command in the `runBox.aiExplainLanguage` language; CTRL/Cmd+click opens a language picker first. Sends the raw command text to `explainWithAI` and displays the Markdown result. Uses `data-command` attribute (raw command template) | Commands tab only (`showEdit: true`); hideable (`explain`) |
+
+**Hideable buttons:** `renderActionsCell()` reads `uiState.actionButtonsVisibility` (`{ favorite, insert, copy, explain }`, all `true` by default) and does not render a button whose flag is `false`. The flags are set from the "Action Buttons" section of the "Show/Hide Columns" dropdown in the Commands tab and apply to the Commands, Favorites and Recent tabs. `insert` hides both the normal `.btn-use` and the disabled multi-line variant, which has no CSS class. `.btn-run`, `.btn-edit`, `.btn-delete-command`, `.btn-unfavorite` and `.btn-goto-command` are never hidden. `.btn-unfavorite` stays so a command can always be removed from the Favorites tab.
 
 > **Binding location:** `.btn-goto-command` is bound in `bindCommandsTabEvents()`. `.btn-add-favorite` is bound in `bindCommandActionButtons()`. `.btn-unfavorite` is bound in `bindFavoritesTabEvents()` in `media/tabs/favorites.js`. All other row action buttons are bound in `bindCommandActionButtons()` in `media/tabs/commands.js`.
 
