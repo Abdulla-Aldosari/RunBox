@@ -960,7 +960,15 @@ td.actions-cell {
 }
 
 #variable-input-overlay .modal-box {
-  min-width: 850px !important;
+  width: min(850px, 100%);
+  min-width: 420px;
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow: auto;
+}
+
+#variable-input-overlay .variables-list {
+  grid-template-columns: max-content minmax(0, 1fr) auto;
 }
 
 .modal-box h3 {
@@ -3511,6 +3519,17 @@ tr.row-dragging td {
   gap: 5px;
   align-items: center;
   font-family: var(--runbox-editor-font-family, Consolas, monospace);
+}
+
+/* In the variable modal the hint flows as normal wrapping text across the input and scope columns */
+#variable-input-overlay .variables-empty-hint {
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+}
+
+.variables-hint-item {
+  white-space: nowrap;
 }
 
 /* <kbd> element styling */

@@ -339,7 +339,7 @@ function renderCommandFormVariables(variables) {
             ${rows}
             <div class="variable-row">
               <span></span>
-              <p class="muted variables-empty-hint"><kbd>${MOD_KEY_LABEL}+Shift+E</kbd> to set focused variable as empty value</p>
+              <p class="muted variables-empty-hint"><span class="variables-hint-item" data-tooltip="Set the focused variable as an empty value"><kbd>${MOD_KEY_LABEL}+Shift+E</kbd> Set empty value</span></p>
               <span></span>
               <span></span>
             </div>
