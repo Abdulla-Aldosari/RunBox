@@ -69,6 +69,21 @@ Yes. Copy `~/.runbox/commands.json` to a safe location, or commit it to a shared
 
 ---
 
+### 🔵 Can I hide buttons I do not use from the Actions column?
+
+Yes. In the **Commands** tab, open the **Columns** dropdown (**Show/Hide Columns**). Its **Action Buttons** section has a checkbox for each of these buttons:
+
+- **Favorite**
+- **Insert** (the **Use** button)
+- **Copy**
+- **Explain**
+
+Unchecking a button removes it from the Actions column in the **Commands**, **Favorites**, and **Recent** tabs. All of them are shown by default, and your choice is remembered between sessions.
+
+**Run**, **Edit**, **Delete**, and **Go to command** are always shown. In the **Favorites** tab, the button that removes a command from your favorites is also always shown.
+
+---
+
 <br>
 
 ## 🏷️ Variables
