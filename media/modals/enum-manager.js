@@ -25,7 +25,7 @@ function renderEnumManagerModal() {
       return `
       <tr class="enum-row" data-idx="${idx}">
         <td class="enum-cell-title">${escapeHtml(item.title)}</td>
-        <td class="enum-cell-value"><code>${escapeHtml(item.value)}</code></td>
+        <td class="enum-cell-value"><code>${escapeHtml(item.value === RUNBOX_EMPTY_VALUE ? "[EmptyValue]" : item.value)}</code></td>
         <td class="enum-cell-desc">${escapeHtml(item.description)}</td>
         <td class="enum-cell-actions">
           <div>
@@ -38,14 +38,18 @@ function renderEnumManagerModal() {
     })
     .join("");
 
+  const isEditEmptyValue = s.editValue === RUNBOX_EMPTY_VALUE;
+  const valueInputAttrs = isEditEmptyValue ? `value="[EmptyValue]" readonly data-is-empty-value="true" data-pre-empty-value=""` : `value="${escapeAttr(s.editValue)}"`;
+
   const editFormHtml = `
     <div class="enum-add-form">
       <h4>${s.editIndex !== null ? "Edit Enum Value" : "Add Enum Value"}</h4>
       <div class="enum-form-grid">
         <label>Title<input id="enum-input-title" class="input" placeholder="e.g. Silent" value="${escapeAttr(s.editTitle)}" autocomplete="off" /></label>
-        <label>Value<input id="enum-input-value" class="input" placeholder="e.g. silent" value="${escapeAttr(s.editValue)}" autocomplete="off" /></label>
+        <label>Value<input id="enum-input-value" class="input enum-manager-value-input" data-variable-name="${escapeAttr(s.varName)}" placeholder="e.g. silent" ${valueInputAttrs} autocomplete="off" /></label>
         <label class="enum-form-desc">Description<input id="enum-input-desc" class="input" placeholder="What this option does..." value="${escapeAttr(s.editDescription)}" autocomplete="off" /></label>
       </div>
+      <p class="muted variables-empty-hint"><span class="variables-hint-item" data-tooltip="Set the focused Value field as an empty value"><kbd>${MOD_KEY_LABEL}+Shift+E</kbd> Set empty value</span></p>
       <div class="row justify-content-flex-end">
         <button type="button" class="btn small primary" id="btn-enum-add-confirm" ${!s.editTitle.trim() || !s.editValue.trim() ? "disabled" : ""}>${s.editIndex !== null ? "Update" : "+ Add"}</button>
         ${s.editIndex !== null ? '<button type="button" class="btn small secondary action" id="btn-enum-edit-cancel">Cancel Edit</button>' : ""}
@@ -113,7 +117,7 @@ function bindEnumManagerEvents() {
       const descInput = document.getElementById("enum-input-desc");
 
       const title = titleInput ? titleInput.value.trim() : "";
-      const value = valueInput ? valueInput.value.trim() : "";
+      const value = valueInput ? (valueInput.dataset.isEmptyValue === "true" ? RUNBOX_EMPTY_VALUE : valueInput.value.trim()) : "";
       const description = descInput ? descInput.value.trim() : "";
 
       if (!title || !value) {
@@ -223,7 +227,7 @@ function bindEnumManagerEvents() {
   }
   if (valueInput) {
     valueInput.addEventListener("input", function () {
-      enumManagerState.editValue = valueInput.value;
+      enumManagerState.editValue = valueInput.dataset.isEmptyValue === "true" ? RUNBOX_EMPTY_VALUE : valueInput.value;
       validateEnumForm();
     });
   }

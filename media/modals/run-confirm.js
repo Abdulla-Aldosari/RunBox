@@ -149,17 +149,18 @@ function renderVariableInputModal() {
                 const isEnumEmptyValue = currentValue === RUNBOX_EMPTY_VALUE;
                 const enumOptions = enumMeta.enumValues
                   .map(function (ev) {
+                    var shownValue = ev.value === RUNBOX_EMPTY_VALUE ? "[EmptyValue]" : ev.value;
                     var label;
-                    if (String(ev.title).toLowerCase() === String(ev.value).toLowerCase()) {
+                    if (String(ev.title).toLowerCase() === String(shownValue).toLowerCase()) {
                       label = ev.title;
                     } else {
-                      label = ev.title + " (" + ev.value + ")";
+                      label = ev.title + " (" + shownValue + ")";
                     }
                     return {
                       value: ev.value,
                       label: label,
-                      tooltip: ev.description ? escapeHtml(ev.description) : ev.value ? escapeHtml(ev.value) : undefined,
-                      tooltipFooter: ev.description && ev.value ? escapeHtml(ev.value) : undefined,
+                      tooltip: ev.description ? escapeHtml(ev.description) : shownValue ? escapeHtml(shownValue) : undefined,
+                      tooltipFooter: ev.description && shownValue ? escapeHtml(shownValue) : undefined,
                     };
                   })
                   .concat([{ value: "__custom__", label: "✏️ Custom value..." }]);

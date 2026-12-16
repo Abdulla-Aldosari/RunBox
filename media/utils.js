@@ -73,7 +73,7 @@ function getFocusedVariableInput() {
   if (!active) {
     return null;
   }
-  if (active.matches && active.matches(".variable-modal-input, .variable-input")) {
+  if (active.matches && active.matches(".variable-modal-input, .variable-input, .enum-manager-value-input")) {
     return active;
   }
   const enumWrap = active.closest ? active.closest(".enum-input-wrap") : null;
@@ -144,6 +144,12 @@ function applyVariableShortcut(action) {
   revealEnumCustomInput(input, varName);
   const storedValue = toggleInputEmptyValue(input);
 
+  if (input.classList.contains("enum-manager-value-input")) {
+    // Enum Manager "Value" field: keep the draft in sync and re-run the form validation.
+    enumManagerState.editValue = storedValue;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
   if (input.classList.contains("variable-input")) {
     const scope = input.dataset.scope || commandFormBuffer.remember[varName] || "off";
     commandFormBuffer.scopeDraft(scope)[varName] = storedValue;
