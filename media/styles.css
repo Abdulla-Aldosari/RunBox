@@ -1715,6 +1715,12 @@ code {
   user-select: none;
 }
 
+.col-toggle-subheader {
+  border-top: 1px solid color-mix(in srgb, var(--runbox-panel-border) 60%, transparent);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+
 .col-toggle-item {
   display: flex;
   align-items: center;

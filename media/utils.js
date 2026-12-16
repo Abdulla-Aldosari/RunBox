@@ -1441,6 +1441,7 @@ function renderActionsCell(command, options) {
   var showEdit = !!options.showEdit;
   var showGoto = !!options.showGoto;
   var favoriteStyle = options.favoriteStyle;
+  var vis = uiState.actionButtonsVisibility;
 
   // ── Use button ──────────────────────────────────────────────────────────────
   var _useVars = collectVariables([command.command]);
@@ -1448,9 +1449,17 @@ function renderActionsCell(command, options) {
   var _useCtrlHint = _useVars.length > 0 && _useMissing.length === 0;
   var _useTitle = _useCtrlHint ? `Insert into terminal (without running)<br>Press ${MOD_KEY_LABEL} key to edit the variables` : "Insert into terminal (without running)";
 
-  var useBtn = command.command.includes("\n")
-    ? `<button class="btn icon-btn secondary d-focus" disabled data-tooltip="Use is not available for multi-line commands">${icons.use}</button>`
-    : `<button class="btn icon-btn secondary btn-use action d-focus" data-command-id="${escapeAttr(command.id)}" data-tooltip="${escapeAttr(_useTitle)}">${icons.use}</button>`;
+  var useBtn = "";
+  if (vis.insert) {
+    useBtn = command.command.includes("\n")
+      ? `<button class="btn icon-btn secondary d-focus" disabled data-tooltip="Use is not available for multi-line commands">${icons.use}</button>`
+      : `<button class="btn icon-btn secondary btn-use action d-focus" data-command-id="${escapeAttr(command.id)}" data-tooltip="${escapeAttr(_useTitle)}">${icons.use}</button>`;
+  }
+
+  // ── Copy button ─────────────────────────────────────────────────────────────
+  var copyBtn = vis.copy
+    ? `<button class="btn icon-btn secondary btn-copy action d-focus" data-command-id="${escapeAttr(command.id)}" data-tooltip="Copy to clipboard">${icons.copy}</button>`
+    : "";
 
   // ── Edit button ─────────────────────────────────────────────────────────────
   var editBtn = showEdit
@@ -1458,9 +1467,10 @@ function renderActionsCell(command, options) {
     : "";
 
   // ── Explain button (Commands tab only) ─────────────────────────────────────
-  var explainBtn = showEdit
-    ? `<button class="btn icon-btn secondary btn-explain d-focus" data-command-id="${escapeAttr(command.id)}" data-command="${escapeAttr(command.command)}" data-tooltip="Explain command with AI (${MOD_KEY_LABEL}+click to choose the language)">${icons.explain}</button>`
-    : "";
+  var explainBtn =
+    showEdit && vis.explain
+      ? `<button class="btn icon-btn secondary btn-explain d-focus" data-command-id="${escapeAttr(command.id)}" data-command="${escapeAttr(command.command)}" data-tooltip="Explain command with AI (${MOD_KEY_LABEL}+click to choose the language)">${icons.explain}</button>`
+      : "";
 
   // ── Delete button ───────────────────────────────────────────────────────────
   var deleteBtn = showDelete
@@ -1469,7 +1479,9 @@ function renderActionsCell(command, options) {
 
   // ── Favorite / Unfavorite button ────────────────────────────────────────────
   var favBtn = "";
-  if (favoriteStyle === "favorite") {
+  // The "unfavorite" (remove) button is never hidden: it is the direct way to
+  // take a command out of the Favorites tab.
+  if (favoriteStyle === "favorite" && vis.favorite) {
     var _fs = getFavoriteScope(command.id);
     var _cls = _fs === "none" ? "secondary" : _fs === "local" ? "fav-state-local" : _fs === "global" ? "fav-state-global" : "fav-state-both";
     var _icon = _fs === "none" ? icons.heartPlus : icons.heartActive;
@@ -1501,7 +1513,7 @@ function renderActionsCell(command, options) {
   return `<div class="actions-cell">
       <button class="btn icon-btn success btn-run d-focus" data-command-id="${escapeAttr(command.id)}" data-tooltip="Run command">${icons.run}</button>
       ${useBtn}
-      <button class="btn icon-btn secondary btn-copy action d-focus" data-command-id="${escapeAttr(command.id)}" data-tooltip="Copy to clipboard">${icons.copy}</button>
+      ${copyBtn}
       ${editBtn}
       ${explainBtn}
       ${deleteBtn}

@@ -85,17 +85,32 @@ function renderColumnToggleDropdown() {
     { key: "groups", label: "Groups" },
   ];
 
-  const items = columns
-    .map(function (col) {
-      const checked = uiState.columnVisibility[col.key];
-      return `
-      <label class="col-toggle-item" data-col-key="${escapeAttr(col.key)}">
-        <input type="checkbox" class="col-toggle-checkbox" data-col-key="${escapeAttr(col.key)}" ${checked ? "checked" : ""} />
+  const actionButtons = [
+    { key: "favorite", label: "Favorite" },
+    { key: "insert", label: "Insert" },
+    { key: "copy", label: "Copy" },
+    { key: "explain", label: "Explain" },
+  ];
+
+  function renderToggleItems(list, group, visibility) {
+    return list
+      .map(function (col) {
+        const checked = visibility[col.key];
+        return `
+      <label class="col-toggle-item">
+        <input type="checkbox" class="col-toggle-checkbox" data-col-group="${group}" data-col-key="${escapeAttr(col.key)}" ${checked ? "checked" : ""} />
         <span class="col-toggle-label">${escapeHtml(col.label)}</span>
       </label>
     `;
-    })
-    .join("");
+      })
+      .join("");
+  }
+
+  const items = `
+    ${renderToggleItems(columns, "column", uiState.columnVisibility)}
+    <div class="col-toggle-header col-toggle-subheader">Action Buttons</div>
+    ${renderToggleItems(actionButtons, "action", uiState.actionButtonsVisibility)}
+  `;
 
   return `
     <div class="cs-wrap${uiState.sortingMode ? " sort-disabled-wrap" : ""}" id="col-toggle-wrap">
@@ -448,11 +463,14 @@ function bindCommandsTabEvents() {
         // Stop propagation so the pointerdown outside-click doesn't fire and close the menu
         e.stopPropagation();
         const colKey = checkbox.dataset.colKey;
-        if (colKey && Object.prototype.hasOwnProperty.call(uiState.columnVisibility, colKey)) {
-          uiState.columnVisibility[colKey] = checkbox.checked;
+        const isActionGroup = checkbox.dataset.colGroup === "action";
+        const target = isActionGroup ? uiState.actionButtonsVisibility : uiState.columnVisibility;
+        const storageKey = isActionGroup ? "actionButtonsVisibility" : "columnVisibility";
+        if (colKey && Object.prototype.hasOwnProperty.call(target, colKey)) {
+          target[colKey] = checkbox.checked;
           // Persist to localStorage
           try {
-            localStorage.setItem("columnVisibility", JSON.stringify(uiState.columnVisibility));
+            localStorage.setItem(storageKey, JSON.stringify(target));
           } catch {}
           // Re-render just the table panel without closing the menu
           const tablePanel = document.querySelector(".table-panel");

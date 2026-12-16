@@ -95,6 +95,24 @@ const uiState = {
     } catch {}
     return { description: true, groups: true };
   })(),
+
+  // Which optional buttons the "Actions" column renders. Shared by the Commands,
+  // Favorites and Recent tabs. Run, Edit, Delete and Go to are always shown.
+  actionButtonsVisibility: (function () {
+    const defaults = { favorite: true, insert: true, copy: true, explain: true };
+    try {
+      const saved = localStorage.getItem("actionButtonsVisibility");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const result = {};
+        Object.keys(defaults).forEach(function (key) {
+          result[key] = typeof parsed[key] === "boolean" ? parsed[key] : defaults[key];
+        });
+        return result;
+      }
+    } catch {}
+    return defaults;
+  })(),
   recentSelectedCommandRowId: "",
   favoritesSelectedCommandRowId: "",
   commandsSelectedCommandRowId: "",

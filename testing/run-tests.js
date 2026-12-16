@@ -32,6 +32,7 @@ const TESTS = [
   { label: "HelpLinks", header: "Help Links test :", file: "testing/help-links.test.js" },
   { label: "AiGeneration", header: "AI Generation test :", file: "testing/ai-generation.test.js" },
   { label: "NameRules", header: "Name Rules test :", file: "testing/name-rules.test.js" },
+  { label: "ActionButtons", header: "Action Buttons test :", file: "testing/action-buttons.test.js" },
   { label: "Inline-Styles", header: "Inline Styles test :", file: "testing/style-lint.test.js" },
 ];
 
