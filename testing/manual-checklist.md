@@ -58,6 +58,11 @@
 - [ ] Toggling it back on restores it
 - [ ] Column visibility preference is restored after reopening the panel (`localStorage`)
 - [ ] Columns to verify individually: **Title**, **Description**, **Command**, **Category**, **Group**, **Help URL**, **Last Run**, **Run Count**
+- [ ] **Action Buttons section** of the same dropdown lists **Favorite**, **Insert**, **Copy** and **Explain**, all checked by default
+- [ ] Unchecking one removes that button from the Actions column of the Commands, Favorites and Recent tabs, and the dropdown stays open
+- [ ] Unchecking **Insert** also removes the disabled button of multi-line commands
+- [ ] **Run**, **Edit**, **Delete** and **Go to** buttons are never hidden, and the Favorites tab keeps its **Remove from favorites** button even with **Favorite** unchecked
+- [ ] The Action Buttons choices are restored after reopening the panel (`localStorage`)
 
 ### 3.3 Command Cards
 
