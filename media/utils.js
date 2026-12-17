@@ -471,11 +471,45 @@ function requestRunConfirmAutoValues() {
   vscode.postMessage({ type: "requestAutoVariables", payload: { requestId } });
 }
 
+/**
+ * Returns the Toggle definition of a variable, or null when it is not a Toggle.
+ * @param {object} command
+ * @param {string} name - variable name
+ * @returns {{ type: "toggle", value: string }|null}
+ */
+function getToggleMeta(command, name) {
+  const meta = command && command.variableMeta && command.variableMeta[name];
+  return meta && meta.type === "toggle" && typeof meta.value === "string" && meta.value ? meta : null;
+}
+
+/**
+ * Returns the text that replaces ${name} when the command is resolved.
+ * An empty string means the token is removed. A Toggle inserts its value only
+ * while its switch is On.
+ * @param {object} command
+ * @param {string} name - variable name
+ * @param {object} draft - resolved values from getCommandDraft()
+ * @returns {string}
+ */
+function getVariableSubstitution(command, name, draft) {
+  const toggleMeta = getToggleMeta(command, name);
+  if (toggleMeta) {
+    return draft[name] === RUNBOX_TOGGLE_ON ? toggleMeta.value : "";
+  }
+  // RUNBOX_EMPTY_VALUE means the user explicitly wants an empty string
+  const rawVal = draft[name];
+  return rawVal === RUNBOX_EMPTY_VALUE ? "" : rawVal || "";
+}
+
 function getMissingVariables(command) {
   const names = collectVariables([command.command]);
   const draft = getCommandDraft(command.id);
 
   return names.filter(function (name) {
+    // A Toggle is never missing: no stored state means Off
+    if (getToggleMeta(command, name)) {
+      return false;
+    }
     // RUNBOX_EMPTY_VALUE is an explicit empty value — it is NOT missing
     if (draft[name] === RUNBOX_EMPTY_VALUE) {
       return false;
@@ -499,10 +533,7 @@ function resolveCommandTemplate(command, autoValues) {
   const draft = getCommandDraft(command.id);
 
   names.forEach(function (name) {
-    // Regular variables: from user draft
-    // RUNBOX_EMPTY_VALUE means the user explicitly wants an empty string
-    const rawVal = draft[name];
-    const value = rawVal === RUNBOX_EMPTY_VALUE ? "" : rawVal || "";
+    const value = getVariableSubstitution(command, name, draft);
     if (value === "") {
       // Remove " ${name} " (space on both sides) → single space to avoid extra gaps.
       // Then remove any remaining bare placeholder (no surrounding spaces).
@@ -930,9 +961,7 @@ function highlightResolvedHtml(command, autoValues) {
   var result = escapeHtml(command.command);
 
   names.forEach(function (name) {
-    // Regular variables: read from the user's command draft
-    var rawVal = draft[name];
-    var value = rawVal === RUNBOX_EMPTY_VALUE ? "" : rawVal || "";
+    var value = getVariableSubstitution(command, name, draft);
 
     if (value === "") {
       // Remove " ${name} " (space on both sides) → single space to avoid extra gaps.

@@ -1078,9 +1078,123 @@ td.actions-cell {
   display: contents;
 }
 
-.vars-store-location {
+.vars-store-location,
+.vars-type-heading {
   font-size: 0.74rem;
   text-align: center;
+}
+
+/* Command form: Type dropdown (Text / Toggle / Enum) plus its companion control
+   (Set Enum button for an Enum, On/Off switch for a Toggle). A Text dropdown
+   fills the column; with a companion the dropdown keeps a fixed width, so the
+   Toggle and Enum dropdowns line up, and the companion takes the rest with its
+   content centered. The menu is positioned against the whole cell, so it is as
+   wide as the dropdown plus its companion and never extends past the column. */
+.variable-type-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.variable-type-cell > .cs-wrap {
+  position: static;
+  flex: 1 1 auto;
+  min-width: 84px;
+}
+
+.variable-type-cell.has-companion > .cs-wrap {
+  flex: 0 0 84px;
+}
+
+.variable-type-companion {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* Variable input modal: Toggle variable switch and its read-only value */
+.toggle-var-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 27px;
+  min-width: 0;
+}
+
+.var-toggle-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--runbox-input-border, var(--runbox-panel-border));
+  border-radius: 10px;
+  background: var(--runbox-input-background);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.var-toggle-switch:focus-visible {
+  outline: 1px solid var(--runbox-focusBorder);
+  outline-offset: 2px;
+}
+
+.var-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--runbox-descriptionForeground);
+  transition:
+    left 0.15s,
+    background 0.15s;
+}
+
+.var-toggle-switch[aria-checked="true"] {
+  background: var(--runbox-button-background);
+  border-color: var(--runbox-button-background);
+}
+
+.var-toggle-switch[aria-checked="true"] .var-toggle-knob {
+  left: 18px;
+  background: var(--runbox-button-foreground, #fff);
+}
+
+/* Read-only field: same size as .input, filled instead of outlined, and it
+   takes the rest of the row. While Off only its text is dimmed. */
+.toggle-var-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 27px;
+  max-height: 27px;
+  padding: 4.7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--vscode-cornerRadius-small, 4px);
+  background: color-mix(in srgb, var(--runbox-settings-textInputBackground), var(--runbox-foreground) 7%);
+  color: var(--runbox-settings-textInputForeground);
+  font-size: 0.8rem;
+  line-height: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.toggle-var-value.is-off {
+  color: var(--runbox-settings-placeholderForeground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .var-toggle-switch,
+  .var-toggle-knob,
+  .toggle-var-value {
+    transition: none;
+  }
 }
 
 /* ===== Layout & Spacing Utility Classes ===== */

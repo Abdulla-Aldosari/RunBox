@@ -90,18 +90,16 @@ function renderEnumManagerModal() {
  * The buffer is the single write target for both Add and Edit contexts; the form's
  * Save button is what applies it to the command object.
  * Called after every add, update, or delete action so changes are live.
+ * An empty list keeps the variable's Enum type in the form; the form drops it
+ * on save (see finalizeCommandFormMeta), so the variable is saved as Text.
  */
 function flushEnumValuesToTarget() {
   const varName = enumManagerState.varName;
   const enumValues = enumManagerState.enumValues.slice();
 
-  const currentMeta = commandFormBuffer.variableMeta ? JSON.parse(commandFormBuffer.variableMeta) : {};
-  if (enumValues.length > 0) {
-    currentMeta[varName] = { type: "enum", enumValues };
-  } else {
-    delete currentMeta[varName];
-  }
-  commandFormBuffer.variableMeta = JSON.stringify(currentMeta);
+  const currentMeta = commandFormBuffer.getMeta();
+  currentMeta[varName] = { type: "enum", enumValues };
+  commandFormBuffer.setMeta(currentMeta);
 }
 
 /**

@@ -54,6 +54,46 @@ function renderToggleSwitch3(commandId, varName, currentValue, extraClass, scope
   `;
 }
 
+/**
+ * Renders the On/Off switch of a Toggle variable. Shared by the variable input
+ * modal and the command form so both show the same control.
+ * @param {string} id - element id, referenced by the row's <label for>
+ * @param {string} varName
+ * @param {boolean} isOn
+ * @param {string} extraClass - "variable-modal-toggle" or "variable-form-toggle", used for binding
+ * @returns {string} HTML string
+ */
+function renderVariableToggleSwitch(id, varName, isOn, extraClass) {
+  return `
+    <button
+      type="button"
+      class="var-toggle-switch ${escapeAttr(extraClass)} d-focus"
+      id="${escapeAttr(id)}"
+      role="switch"
+      aria-checked="${isOn ? "true" : "false"}"
+      aria-label="\${${escapeAttr(varName)}}"
+      data-variable-name="${escapeAttr(varName)}"
+      data-tooltip="On = insert the value<br>Off = leave the variable out<br>The state is saved in the selected store location"
+    >
+      <span class="var-toggle-knob"></span>
+    </button>
+  `;
+}
+
+/**
+ * Shows a Toggle variable's switch as On or Off and dims its value while Off.
+ * @param {Element} switchEl - the .variable-modal-toggle button
+ * @param {boolean} isOn
+ */
+function setVariableToggleSwitch(switchEl, isOn) {
+  switchEl.setAttribute("aria-checked", isOn ? "true" : "false");
+  const wrap = switchEl.closest(".toggle-var-wrap");
+  const valueEl = wrap ? wrap.querySelector(".toggle-var-value") : null;
+  if (valueEl) {
+    valueEl.classList.toggle("is-off", !isOn);
+  }
+}
+
 function renderShellSelector() {
   const profiles = (state.terminalProfiles && state.terminalProfiles.profiles) || [];
   if (!profiles.length) {
@@ -135,6 +175,23 @@ function renderVariableInputModal() {
                 variableInputState.rememberFlags[name] !== undefined ? variableInputState.rememberFlags[name] : getCommandRemember(variableInputState.commandId)[name] || "off";
               // Show the value for the currently selected scope
               const currentValue = variableInputState.inputValues[name] !== undefined ? variableInputState.inputValues[name] : "";
+              // A Toggle shows an On/Off switch next to its fixed, read-only value
+              const toggleMeta = getToggleMeta(cmdForMeta, name);
+              if (toggleMeta) {
+                const isOn = currentValue === RUNBOX_TOGGLE_ON;
+                const switchId = `variable-modal-toggle-${name}`;
+                return `
+              <div class="variable-row">
+                <label class="variable-name" for="${escapeAttr(switchId)}">\${${escapeHtml(name)}}</label>
+                <div class="toggle-var-wrap">
+                  ${renderVariableToggleSwitch(switchId, name, isOn, "variable-modal-toggle")}
+                  <code class="toggle-var-value${isOn ? "" : " is-off"}">${escapeHtml(toggleMeta.value)}</code>
+                </div>
+                ${renderToggleSwitch3(variableInputState.commandId, name, rememberValue, "variable-modal-remember-toggle", null, isWsCmd)}
+              </div>
+            `;
+              }
+
               // Check if this variable has Enum metadata
               const enumMeta = cmdForMeta && cmdForMeta.variableMeta && cmdForMeta.variableMeta[name];
               const isEnum = enumMeta && enumMeta.type === "enum" && enumMeta.enumValues && enumMeta.enumValues.length > 0;

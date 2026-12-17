@@ -109,6 +109,11 @@ const commandFormBuffer = {
   session: {}, // { [varName]: value }
   remember: {}, // { [varName]: "local"|"global"|"off" }
 
+  // Data set aside when a variable's type changes, restored if the user switches
+  // back before saving: { [varName]: { enumValues, toggleValue, textValues, toggleValues } }.
+  // textValues/toggleValues hold { local, global, session } for that variable.
+  _typeStash: {},
+
   // Private originals — captured at form-open time for change detection
   _orig: null,
   // Variable names after the last template edit — used to detect renames
@@ -138,6 +143,7 @@ const commandFormBuffer = {
     this.global = {};
     this.session = {};
     this.remember = {};
+    this._typeStash = {};
     this._orig = null;
     this._prevVarNames = [];
     this._capturedCommand = null;
@@ -165,6 +171,7 @@ const commandFormBuffer = {
     this.global = Object.assign({}, getCommandGlobalDraft(command.id));
     this.session = Object.assign({}, getCommandSessionDraft(command.id));
     this.remember = Object.assign({}, getCommandRemember(command.id));
+    this._typeStash = {};
     this._prevVarNames = getUserVariableNames(this.template);
 
     this._orig = {
@@ -218,6 +225,7 @@ const commandFormBuffer = {
     this.global = {};
     this.session = {};
     this.remember = {};
+    this._typeStash = {};
     this._orig = null;
     this._prevVarNames = [];
     this._capturedCommand = null;
@@ -255,7 +263,116 @@ const commandFormBuffer = {
   setMeta(meta) {
     this.variableMeta = JSON.stringify(meta || {});
   },
+
+  /**
+   * @param {string} name - variable name
+   * @returns {"text"|"toggle"|"enum"}
+   */
+  getVarType(name) {
+    const entry = this.getMeta()[name];
+    if (entry && entry.type === "enum") {
+      return "enum";
+    }
+    if (entry && entry.type === "toggle") {
+      return "toggle";
+    }
+    return "text";
+  },
+
+  /**
+   * Changes a variable's type. Text and Enum share the same scope values; a
+   * Toggle stores its On/Off state there instead, so switching between a text
+   * kind and Toggle sets the current scope values aside and restores the ones
+   * kept from that variable's last visit to the other kind. A new Toggle takes
+   * its value from the text value of the active scope.
+   * @param {string} name - variable name
+   * @param {"text"|"toggle"|"enum"} newType
+   */
+  setVarType(name, newType) {
+    const oldType = this.getVarType(name);
+    if (oldType === newType) {
+      return;
+    }
+
+    const meta = this.getMeta();
+    if (!this._typeStash[name]) {
+      this._typeStash[name] = {};
+    }
+    const stash = this._typeStash[name];
+    if (oldType === "enum") {
+      stash.enumValues = meta[name].enumValues;
+    } else if (oldType === "toggle") {
+      stash.toggleValue = meta[name].value;
+    }
+    delete meta[name];
+
+    const oldKind = oldType === "toggle" ? "toggle" : "text";
+    const newKind = newType === "toggle" ? "toggle" : "text";
+    let seedValue = "";
+    if (oldKind !== newKind) {
+      const activeValue = this.scopeDraft(this.remember[name] || "off")[name];
+      seedValue = typeof activeValue === "string" && activeValue !== RUNBOX_EMPTY_VALUE ? activeValue.trim() : "";
+      stash[`${oldKind}Values`] = { local: this.local[name], global: this.global[name], session: this.session[name] };
+      const restore = stash[`${newKind}Values`] || {};
+      for (const scope of ["local", "global", "session"]) {
+        if (restore[scope] !== undefined) {
+          this[scope][name] = restore[scope];
+        } else {
+          delete this[scope][name];
+        }
+      }
+    }
+
+    if (newType === "enum") {
+      meta[name] = { type: "enum", enumValues: stash.enumValues || [] };
+    } else if (newType === "toggle") {
+      meta[name] = { type: "toggle", value: stash.toggleValue !== undefined ? stash.toggleValue : seedValue };
+    }
+    this.setMeta(meta);
+  },
+
+  /**
+   * Sets the value a Toggle variable inserts while its switch is On.
+   * @param {string} name - variable name
+   * @param {string} value
+   */
+  setToggleValue(name, value) {
+    const meta = this.getMeta();
+    if (meta[name] && meta[name].type === "toggle") {
+      meta[name].value = value;
+      this.setMeta(meta);
+    }
+  },
+
+  /**
+   * @param {string} name - variable name
+   * @returns {boolean} true when the Toggle is On in the variable's active scope
+   */
+  getToggleState(name) {
+    return this.scopeDraft(this.remember[name] || "off")[name] === RUNBOX_TOGGLE_ON;
+  },
+
+  /**
+   * Stores a Toggle's On/Off state in the variable's active scope. Off is stored
+   * as no value, the same way the variable input modal saves it.
+   * @param {string} name - variable name
+   * @param {boolean} isOn
+   */
+  setToggleState(name, isOn) {
+    const draft = this.scopeDraft(this.remember[name] || "off");
+    if (isOn) {
+      draft[name] = RUNBOX_TOGGLE_ON;
+    } else {
+      delete draft[name];
+    }
+  },
 };
+
+const VARIABLE_TYPE_OPTIONS = [
+  { value: "text", label: "Text", tooltip: "Any value typed in a text field" },
+  { value: "toggle", label: "Toggle", tooltip: "A fixed value switched On or Off before running.<br>On inserts the value, Off leaves the variable out" },
+  { value: "enum", label: "Enum", tooltip: "A value picked from a list" },
+];
 
 // ─── Render ───────────────────────────────────────────────────────────────────
 
@@ -312,15 +429,33 @@ function renderCommandFormVariables(variables) {
       const isEmptyVal = value === RUNBOX_EMPTY_VALUE;
       const displayVal = isEmptyVal ? "[EmptyValue]" : value;
       const varMeta = meta[name];
-      const isEnum = !!(varMeta && varMeta.type === "enum");
-      const enumCount = isEnum ? varMeta.enumValues.length : 0;
+      const varType = commandFormBuffer.getVarType(name);
+      const enumCount = varType === "enum" ? varMeta.enumValues.length : 0;
+      const inputId = `command-form-var-${name}`;
+
+      const valueField =
+        varType === "toggle"
+          ? `<input class="input variable-toggle-value-input" id="${escapeAttr(inputId)}" data-variable-name="${escapeAttr(name)}" value="${escapeAttr(varMeta.value || "")}" placeholder="Value used when the switch is On (required)" aria-required="true" />`
+          : `<input class="input variable-input" id="${escapeAttr(inputId)}" data-command-id="${COMMAND_FORM_CTX}" data-variable-name="${escapeAttr(name)}" data-scope="${escapeAttr(pref)}" value="${escapeAttr(displayVal)}" placeholder="Enter value..."${isEmptyVal ? ' readonly data-is-empty-value="true"' : ""} />`;
+
+      // Control shown next to the Type dropdown: Set Enum for an Enum, the On/Off
+      // switch of the active scope for a Toggle, nothing for Text
+      let typeCompanion = "";
+      if (varType === "enum") {
+        typeCompanion = `<button type="button" class="btn small ${enumCount > 0 ? "primary" : "secondary"} btn-open-enum-manager" data-var-name="${escapeAttr(name)}" data-tooltip="Manage Enum values for this variable">${icons.adjustments} ${enumCount > 0 ? `Enum (${enumCount})` : "Set Enum"}</button>`;
+      } else if (varType === "toggle") {
+        typeCompanion = renderVariableToggleSwitch(`command-form-toggle-${name}`, name, commandFormBuffer.getToggleState(name), "variable-form-toggle");
+      }
 
       return `
               <div class="variable-row">
-                <label class="variable-name">\${${escapeHtml(name)}}</label>
-                <input class="input variable-input" data-command-id="${COMMAND_FORM_CTX}" data-variable-name="${escapeAttr(name)}" data-scope="${escapeAttr(pref)}" value="${escapeAttr(displayVal)}" placeholder="Enter value..."${isEmptyVal ? ' readonly data-is-empty-value="true"' : ""} />
+                <label class="variable-name" for="${escapeAttr(inputId)}">\${${escapeHtml(name)}}</label>
+                ${valueField}
                 ${renderToggleSwitch3(COMMAND_FORM_CTX, name, pref, "variable-remember-toggle", scopeSource, isWsCmd)}
-                <button type="button" class="btn small ${isEnum ? "primary" : "secondary"} btn-open-enum-manager" data-var-name="${escapeAttr(name)}" data-tooltip="Manage Enum values for this variable">${icons.adjustments} ${isEnum ? `Enum (${enumCount})` : "Set Enum"}</button>
+                <div class="variable-type-cell${typeCompanion ? " has-companion" : ""}" data-variable-name="${escapeAttr(name)}">
+                  ${renderCustomSelect(`var-type-wrap-${name}`, `var-type-btn-${name}`, `var-type-menu-${name}`, VARIABLE_TYPE_OPTIONS, varType, "cs-btn-sm", false, "cs-wrap-full")}
+                  ${typeCompanion ? `<div class="variable-type-companion">${typeCompanion}</div>` : ""}
+                </div>
               </div>
             `;
     })
@@ -333,8 +468,8 @@ function renderCommandFormVariables(variables) {
             <div class="variable-row">
               <span></span>
               <span></span>
-              <span class="muted vars-store-location" data-tooltip="Local = saved per workspace only<br>Global = saved across all workspaces<br>Off = not saved">Variables store location</span>
-              <span></span>
+              <span class="muted vars-store-location" data-tooltip="Local = saved per workspace only<br>Global = saved across all workspaces<br>Off = not saved<br>For a Toggle, this is where its On/Off state is kept">Variables store location</span>
+              <span class="muted vars-type-heading" data-tooltip="Text = typed value<br>Toggle = fixed value switched On or Off<br>Enum = value picked from a list">Type</span>
             </div>
             ${rows}
             <div class="variable-row">
@@ -499,7 +634,7 @@ function renderCommandForm(mode) {
  * @param {string} newName
  */
 function transferVariableData(oldName, newName) {
-  ["local", "global", "session", "remember"].forEach(function (key) {
+  ["local", "global", "session", "remember", "_typeStash"].forEach(function (key) {
     const map = commandFormBuffer[key];
     if (map[oldName] !== undefined) {
       map[newName] = map[oldName];
@@ -534,6 +669,24 @@ function pruneOrphanVariables(finalVarNames) {
   const meta = commandFormBuffer.getMeta();
   Object.keys(meta).forEach(function (varName) {
     if (!finalVarNames.includes(varName)) {
+      delete meta[varName];
+    }
+  });
+  commandFormBuffer.setMeta(meta);
+}
+
+/**
+ * Prepares the buffered variableMeta for saving: trims Toggle values and drops
+ * Enum entries without values, so such a variable is saved as Text.
+ * Called after validateCommandForm() has accepted every Toggle value.
+ */
+function finalizeCommandFormMeta() {
+  const meta = commandFormBuffer.getMeta();
+  Object.keys(meta).forEach(function (varName) {
+    const entry = meta[varName];
+    if (entry.type === "toggle") {
+      entry.value = (entry.value || "").trim();
+    } else if (entry.type === "enum" && (!entry.enumValues || entry.enumValues.length === 0)) {
       delete meta[varName];
     }
   });
@@ -633,9 +786,63 @@ function bindCommandFormScopeToggles() {
           inputEl.setAttribute("data-scope", newScope);
         }
 
+        // Step 4b: A Toggle shows the On/Off state kept in the new scope
+        const toggleSwitchEl = document.querySelector('.variable-form-toggle[data-variable-name="' + variableName + '"]');
+        if (toggleSwitchEl) {
+          setVariableToggleSwitch(toggleSwitchEl, commandFormBuffer.getToggleState(variableName));
+        }
+
         // Step 5: Repaint the scope indicator dots
         updateScopeIndicatorDots(container, variableName, commandFormBuffer.scopeSource());
       });
+    });
+  });
+}
+
+/**
+ * Binds the value inputs of Toggle variables. The value is part of the command
+ * (variableMeta), so it is the same in every scope.
+ */
+function bindCommandFormToggleValueInputs() {
+  document.querySelectorAll(".variable-toggle-value-input").forEach(function (input) {
+    input.addEventListener("input", function () {
+      commandFormBuffer.setToggleValue(input.dataset.variableName, input.value);
+    });
+  });
+}
+
+/**
+ * Binds the On/Off switches of Toggle variables. The state goes to the
+ * variable's active scope in the form buffer; Save applies it.
+ */
+function bindCommandFormToggleSwitches() {
+  document.querySelectorAll(".variable-form-toggle").forEach(function (switchEl) {
+    switchEl.addEventListener("click", function () {
+      const variableName = switchEl.dataset.variableName;
+      const isOn = switchEl.getAttribute("aria-checked") !== "true";
+      commandFormBuffer.setToggleState(variableName, isOn);
+      setVariableToggleSwitch(switchEl, isOn);
+
+      const toggleContainer = document.querySelector('.variable-remember-toggle[data-command-id="' + COMMAND_FORM_CTX + '"][data-variable-name="' + variableName + '"]');
+      updateScopeIndicatorDots(toggleContainer, variableName, commandFormBuffer.scopeSource());
+    });
+  });
+}
+
+/**
+ * Binds the Type dropdown (Text / Toggle / Enum) of each variable row.
+ * A change repaints the variables block, then returns focus to the dropdown.
+ */
+function bindCommandFormTypeSelects() {
+  document.querySelectorAll(".variable-type-cell[data-variable-name]").forEach(function (cell) {
+    const varName = cell.dataset.variableName;
+    bindCustomSelect(`var-type-wrap-${varName}`, `var-type-btn-${varName}`, `var-type-menu-${varName}`, function (newType) {
+      commandFormBuffer.setVarType(varName, newType);
+      refreshCommandFormVariables();
+      const typeButton = document.getElementById(`var-type-btn-${varName}`);
+      if (typeButton) {
+        typeButton.focus();
+      }
     });
   });
 }
@@ -833,8 +1040,18 @@ function refreshCommandFormVariables() {
     return;
   }
   host.innerHTML = renderCommandFormVariables(getUserVariableNames(commandFormBuffer.template));
+  bindCommandFormVariableBlock();
+}
+
+/**
+ * Binds every control of the Command Variables block.
+ */
+function bindCommandFormVariableBlock() {
   bindCommandFormVariableInputs();
+  bindCommandFormToggleValueInputs();
+  bindCommandFormToggleSwitches();
   bindCommandFormScopeToggles();
+  bindCommandFormTypeSelects();
   bindCommandFormEnumButtons();
 }
 
@@ -860,7 +1077,7 @@ function pulseCommandFormGroupTags() {
 
 /**
  * Validates the buffer and reports the first problem found.
- * @returns {string|null} Error key ("title" | "template" | "group"), or null when valid
+ * @returns {string|null} Error key ("title" | "template" | "toggle:<varName>" | "group"), or null when valid
  */
 function validateCommandForm() {
   if (commandFormBuffer.title.length < 3) {
@@ -870,6 +1087,19 @@ function validateCommandForm() {
   if (!commandFormBuffer.template) {
     showError("Command Template is required.");
     return "template";
+  }
+  const meta = commandFormBuffer.getMeta();
+  const emptyToggle = getUserVariableNames(commandFormBuffer.template).find(function (name) {
+    const entry = meta[name];
+    if (!entry || entry.type !== "toggle") {
+      return false;
+    }
+    const value = (entry.value || "").trim();
+    return !value || value === RUNBOX_EMPTY_VALUE;
+  });
+  if (emptyToggle) {
+    showError(`The Toggle variable \${${emptyToggle}} needs a value. It is inserted in the command while its switch is On.`);
+    return `toggle:${emptyToggle}`;
   }
   if (!commandFormBuffer.groupId) {
     showError("Please select a group from the list below.");
@@ -1164,9 +1394,7 @@ function bindCommandFormEvents(mode) {
     render();
   });
 
-  bindCommandFormVariableInputs();
-  bindCommandFormScopeToggles();
-  bindCommandFormEnumButtons();
+  bindCommandFormVariableBlock();
 
   const cancelButton = document.getElementById("btn-command-form-cancel");
   if (cancelButton) {
@@ -1190,11 +1418,17 @@ function bindCommandFormEvents(mode) {
       render();
       if (validationError === "group") {
         pulseCommandFormGroupTags();
+      } else if (validationError.startsWith("toggle:")) {
+        const toggleInput = document.getElementById(`command-form-var-${validationError.slice("toggle:".length)}`);
+        if (toggleInput) {
+          toggleInput.focus();
+        }
       }
       return;
     }
 
     pruneOrphanVariables(collectVariables([commandFormBuffer.template]));
+    finalizeCommandFormMeta();
 
     if (isEdit) {
       submitEditCommand(command);

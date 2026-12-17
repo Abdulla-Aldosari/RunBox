@@ -1032,6 +1032,16 @@ function bindCommandActionButtons() {
     });
   });
 
+  // Bind the On/Off switches of Toggle variables in the variable input modal.
+  // The state is kept in inputValues; Confirm writes it to the active scope buffer.
+  document.querySelectorAll(".variable-modal-toggle").forEach(function (switchEl) {
+    switchEl.addEventListener("click", function () {
+      const isOn = switchEl.getAttribute("aria-checked") !== "true";
+      setVariableToggleSwitch(switchEl, isOn);
+      variableInputState.inputValues[switchEl.dataset.variableName] = isOn ? RUNBOX_TOGGLE_ON : "";
+    });
+  });
+
   // Bind toggle switches in variable input modal — switches active scope + updates input/dropdown value
   document.querySelectorAll(".variable-modal-remember-toggle").forEach(function (container) {
     container.querySelectorAll(".toggle-option-3").forEach(function (btn) {
@@ -1096,6 +1106,12 @@ function bindCommandActionButtons() {
             inputEl.removeAttribute("data-is-empty-value");
           }
           inputEl.removeAttribute("data-pre-empty-value");
+        }
+
+        // Step 5a2: If this is a Toggle variable, show the new scope's On/Off state
+        const toggleSwitchEl = document.querySelector('.variable-modal-toggle[data-variable-name="' + varName + '"]');
+        if (toggleSwitchEl) {
+          setVariableToggleSwitch(toggleSwitchEl, newVal === RUNBOX_TOGGLE_ON);
         }
 
         // Step 5b: If this is an Enum variable, also update the dropdown selection
@@ -1205,10 +1221,7 @@ function bindCommandActionButtons() {
       });
 
       // Collect current DOM values → update the active scope's buffer
-      document.querySelectorAll(".variable-modal-input").forEach(function (input) {
-        const varName = input.dataset.variableName;
-        if (!varName) return;
-        const val = input.dataset.isEmptyValue === "true" ? RUNBOX_EMPTY_VALUE : input.value;
+      function bufferModalValue(varName, val) {
         variableInputState.inputValues[varName] = val;
         const scope = variableInputState.rememberFlags[varName] || "off";
         if (scope === "local" && variableInputState.localScopeBuffer) {
@@ -1218,6 +1231,17 @@ function bindCommandActionButtons() {
         } else if (variableInputState.sessionScopeBuffer) {
           variableInputState.sessionScopeBuffer[varName] = val;
         }
+      }
+      document.querySelectorAll(".variable-modal-input").forEach(function (input) {
+        const varName = input.dataset.variableName;
+        if (!varName) return;
+        bufferModalValue(varName, input.dataset.isEmptyValue === "true" ? RUNBOX_EMPTY_VALUE : input.value);
+      });
+      // Toggle switches: On is stored as RUNBOX_TOGGLE_ON, Off as no value
+      document.querySelectorAll(".variable-modal-toggle").forEach(function (switchEl) {
+        const varName = switchEl.dataset.variableName;
+        if (!varName) return;
+        bufferModalValue(varName, switchEl.getAttribute("aria-checked") === "true" ? RUNBOX_TOGGLE_ON : "");
       });
 
       // Write ALL scope buffers to their respective scope drafts (Cancel-safe approach)

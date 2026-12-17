@@ -15,6 +15,11 @@ const vscode = acquireVsCodeApi();
 // When a variable holds this value it is passed as "" to the resolved command template.
 const RUNBOX_EMPTY_VALUE = "__EMPTY_VALUE__";
 
+// Value stored in the variable scopes (Local/Global/session) of a Toggle variable
+// while its switch is On. Off is stored as no value, so a Toggle starts Off.
+// The text inserted while On lives in the command's variableMeta, not in the scopes.
+const RUNBOX_TOGGLE_ON = "__TOGGLE_ON__";
+
 // Fixed pseudo-category ID for the "Current Workspace" entry. Never stored inside
 // state.data.categories — its content lives in state.workspaceCommands instead.
 // Always shown as the first option in both the Categories tab and the Commands

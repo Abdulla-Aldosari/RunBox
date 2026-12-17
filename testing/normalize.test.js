@@ -273,6 +273,21 @@ test("drops entries with empty enumValues array", function () {
   assert.deepStrictEqual(normalizeVariableMeta(input), {});
 });
 
+test("keeps a toggle entry with a trimmed value and no extra fields", function () {
+  const input = { force: { type: "toggle", value: "  --force  ", extra: true } };
+  assert.deepStrictEqual(normalizeVariableMeta(input), { force: { type: "toggle", value: "--force" } });
+});
+
+test("drops toggle entries without a usable value", function () {
+  const input = {
+    blank: { type: "toggle", value: "   " },
+    missing: { type: "toggle" },
+    notString: { type: "toggle", value: 5 },
+    emptyMarker: { type: "toggle", value: "__EMPTY_VALUE__" },
+  };
+  assert.deepStrictEqual(normalizeVariableMeta(input), {});
+});
+
 test("drops enumValues items missing title", function () {
   const input = {
     env: {
