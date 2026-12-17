@@ -115,6 +115,15 @@
 - [ ] Writing `{varName}` in the Command field causes a **Variable Metadata** section to appear
 - [ ] In Variable Metadata, a variable can be left as plain text (default) or switched to **enum** type
 - [ ] **Enum type**: adding multiple option rows (title + value + description) works; each row can be removed individually
+- [ ] Each variable row has a **Type** dropdown (**Text** / **Toggle** / **Enum**); **Set Enum** shows only when the Type is **Enum**
+- [ ] Choosing **Toggle** keeps the text typed so far as the Toggle value; switching back to **Text** before saving brings back the earlier text values
+- [ ] Switching an **Enum** with values to **Text** and back to **Enum** before saving keeps its values; saving as **Text** removes them
+- [ ] Saving with an empty Toggle value, spaces only, or `__EMPTY_VALUE__` shows an error and focuses the Toggle value field
+- [ ] `Ctrl+Shift+E` does nothing in a Toggle value field
+- [ ] **Local**, **Off** and **Global** can all be selected for a Toggle (they decide where its On/Off state is kept)
+- [ ] A **Toggle** row shows the On/Off switch next to the Type dropdown; the Toggle and Enum dropdowns have the same width and line up, and a **Text** dropdown fills the column
+- [ ] Changing the form switch and then Local / Off / Global shows the state kept in each scope, and the blue dot follows the switch; **Save** keeps the states, **Cancel** discards them
+- [ ] The state set in the form is the one shown in the **Enter Variable Values** dialog
 - [ ] **Validation**: attempting to save with an empty Title, Command, or without a selected Category shows an error / prevents saving
 - [ ] **Save** button saves the new command and closes the modal → new card appears in the Commands tab → green notice
 - [ ] **Cancel (✕)** button closes the modal without saving; no new command appears
@@ -167,6 +176,13 @@
   - `Global` saves to the global variables file
 - [ ] **Workspace toggle** is **disabled** (greyed out) when no workspace folder is open
 - [ ] **Enum variable**: rendered as a custom dropdown in the modal
+- [ ] **Toggle variable**: rendered as an On/Off switch followed by its value in a read-only field that fills the row (same height as the text inputs); the value cannot be edited and its text is dimmed while Off
+- [ ] A Toggle starts Off; the switch works with the mouse and with `Space` / `Enter`, and a screen reader announces it as a switch with its variable name
+- [ ] Toggle On: the preview and the executed command contain the value; Toggle Off: the variable is removed with no double space
+- [ ] Switching the scope (Local / Off / Global) of a Toggle shows the On/Off state kept in that scope; Cancel keeps the previous state
+- [ ] A command whose only variables are Toggles opens the run confirmation directly; **Edit Variables** opens the dialog with the switches
+- [ ] **Copy** and **Insert** use the current Toggle state; `Ctrl`+click on **Insert** opens the dialog first
+- [ ] With Toggle state saved as **Local** or **Global**, the state is kept after reloading VS Code; with **Off**, the Toggle is Off again after a reload
 - [ ] **`Ctrl+Shift+E`** (**`⌘⇧E`** on macOS) with a variable text field focused toggles its empty value (field shows `[EmptyValue]` and becomes read-only); pressing it again restores the previous text
 - [ ] **`Ctrl+Shift+E`** with an enum dropdown focused switches it to **Custom value...** and sets the empty value
 - [ ] **`Ctrl+Shift+O`** (**`⌘⇧O`** on macOS) with a variable text field focused opens the native file dialog and writes the picked path into that field
