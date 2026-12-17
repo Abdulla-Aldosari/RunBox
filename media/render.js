@@ -207,11 +207,17 @@ function render() {
         <h1>RunBox</h1>
         <div class="header-actions">
           ${typeof renderDevToolsOverlay === "function" ? `<button id="btn-open-dev-tools" class="btn small secondary" data-tooltip="Open Dev Tools">Dev Tools</button>` : ""}
-          <button id="btn-open-local-data-file" class="btn small secondary" ${state.workspaceFolder ? "" : "disabled"} data-tooltip="${state.workspaceFolder ? "Open local data JSON file" : "No workspace open"}">Open Local Data JSON</button>
-          <button id="btn-open-global-data-file" class="btn small secondary" data-tooltip="Open global data JSON file">Open Global Data JSON</button>
-
-          <button id="btn-open-commands-file" class="btn small secondary" data-tooltip="Open global commands JSON file">Open Global JSON</button>
-          <button id="btn-ai-settings" class="btn small secondary ai-settings-btn" data-tooltip="AI Settings">${icons.aiSettings} AI Settings</button>
+          <div class="cs-wrap header-menu-wrap" id="header-menu-wrap">
+            <button id="btn-header-menu" class="btn small secondary icon-btn header-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="header-menu" aria-label="Settings and data files" data-tooltip="Settings and data files">${icons.settings}</button>
+            <div class="cs-menu header-menu" id="header-menu" role="menu" aria-labelledby="btn-header-menu" hidden>
+              <div class="col-toggle-header" role="presentation">Data Files</div>
+              <button id="btn-open-local-data-file" class="header-menu-item" type="button" role="menuitem" tabindex="-1" ${state.workspaceFolder ? "" : `disabled data-tooltip="No workspace open"`}>Open Local Data JSON</button>
+              <button id="btn-open-global-data-file" class="header-menu-item" type="button" role="menuitem" tabindex="-1">Open Global Data JSON</button>
+              <button id="btn-open-commands-file" class="header-menu-item" type="button" role="menuitem" tabindex="-1">Open Global JSON</button>
+              <div class="header-menu-separator" role="separator"></div>
+              <button id="btn-ai-settings" class="header-menu-item" type="button" role="menuitem" tabindex="-1">${icons.aiSettings} AI Settings</button>
+            </div>
+          </div>
         </div>
       </header>
       ${renderWorkspaceLabel()}
@@ -505,12 +511,114 @@ function bindTopActions() {
     });
   }
 
+  bindHeaderMenu();
+
   // Workspace folder selector — only present in multi-root workspaces
   if (state.workspaceFolders.length > 1) {
     bindCustomSelect("workspace-folder-select", "workspace-folder-btn", "workspace-folder-menu", function (fsPath) {
       vscode.postMessage({ type: "setActiveWorkspaceFolder", payload: { fsPath } });
     });
   }
+}
+
+// Gear menu in the header (data files + AI Settings). Each item keeps its own
+// click handler; this only opens/closes the menu and handles the keyboard.
+function bindHeaderMenu() {
+  const wrap = document.getElementById("header-menu-wrap");
+  const button = document.getElementById("btn-header-menu");
+  const menu = document.getElementById("header-menu");
+  if (!wrap || !button || !menu) {
+    return;
+  }
+
+  function getItems() {
+    return Array.from(menu.querySelectorAll(".header-menu-item:not(:disabled)"));
+  }
+
+  function onOutsidePointerDown(e) {
+    if (!wrap.contains(e.target)) {
+      closeMenu(false);
+    }
+  }
+
+  function openMenu(focusIndex) {
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    document.addEventListener("pointerdown", onOutsidePointerDown, true);
+    const items = getItems();
+    if (typeof focusIndex === "number" && items.length) {
+      items[(focusIndex + items.length) % items.length].focus();
+    }
+  }
+
+  function closeMenu(returnFocus) {
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", onOutsidePointerDown, true);
+    if (returnFocus) {
+      button.focus();
+    }
+  }
+
+  button.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (menu.hidden) {
+      // A keyboard click (Enter/Space) reports detail 0: move focus into the menu.
+      openMenu(e.detail === 0 ? 0 : undefined);
+    } else {
+      closeMenu(false);
+    }
+  });
+
+  button.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      openMenu(e.key === "ArrowDown" ? 0 : -1);
+    }
+  });
+
+  // Close after an item runs its own handler (bound elsewhere on the same element).
+  menu.addEventListener("click", function (e) {
+    if (e.target.closest(".header-menu-item:not(:disabled)")) {
+      closeMenu(false);
+    }
+  });
+
+  wrap.addEventListener("keydown", function (e) {
+    if (menu.hidden) {
+      return;
+    }
+    if (e.key === "Escape") {
+      // Keep the document-level Escape handlers (e.g. sort mode) from also firing.
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenu(true);
+      return;
+    }
+    if (e.key === "Tab") {
+      closeMenu(false);
+      return;
+    }
+    const items = getItems();
+    const current = items.indexOf(document.activeElement);
+    if (current === -1 || !items.length) {
+      return;
+    }
+    let next = -1;
+    if (e.key === "ArrowDown") {
+      next = (current + 1) % items.length;
+    } else if (e.key === "ArrowUp") {
+      next = (current - 1 + items.length) % items.length;
+    } else if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = items.length - 1;
+    }
+    if (next !== -1) {
+      e.preventDefault();
+      items[next].focus();
+    }
+  });
 }
 
 function bindTabs() {

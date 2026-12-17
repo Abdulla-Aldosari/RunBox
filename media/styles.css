@@ -122,7 +122,66 @@ button:focus:not(.d-focus) {
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+/* Gear menu: the button sits at the far right, so the menu is anchored to the
+   button's right edge and grows to the left. */
+.btn.icon-btn.header-menu-btn {
+  width: 27px;
+  height: 27px;
+}
+
+/* `.cs-menu` sets `left: 0` and `min-width` later in this file; the extra class
+   outranks it so the menu stays anchored on the right. */
+.cs-menu.header-menu {
+  left: auto;
+  right: 0;
+  min-width: 200px;
+  padding: 4px;
+}
+
+.header-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--runbox-cornerRadius-small, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.header-menu-item:hover:not(:disabled),
+.header-menu-item:focus-visible {
+  background: var(--runbox-list-hoverBackground, color-mix(in srgb, var(--runbox-editor-background) 80%, var(--runbox-foreground)));
+}
+
+.header-menu-item:focus-visible {
+  outline: 1px solid var(--runbox-focusBorder);
+  outline-offset: -1px;
+}
+
+.header-menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.header-menu-item svg {
+  flex-shrink: 0;
+}
+
+.header-menu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: color-mix(in srgb, var(--runbox-panel-border) 60%, transparent);
 }
 
 /* ===== Notice modal ===== */
@@ -1905,10 +1964,6 @@ input[type="checkbox"]:checked::after {
 }
 
 /* ===== AI Feature Styles ===== */
-
-.ai-settings-btn {
-  border: 1px solid color-mix(in srgb, var(--runbox-button-background) 50%, transparent) !important;
-}
 
 .ai-create-btn {
   white-space: nowrap;
