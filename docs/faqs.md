@@ -129,7 +129,19 @@ To add one without typing it, click **Insert variable** above the **Command Temp
 
 Enum Variables let you define a fixed list of allowed values for a variable. Instead of typing a value, you choose from a dropdown of your predefined options when you run or use the command. This is useful for variables such as `${env}` (with the options `dev`, `staging`, and `production`) or `${region}`.
 
-To define enum options, open the **Edit Command** form for any command and click the enum manager icon next to the variable name.
+To define enum options, open the **Add Command** or **Edit Command** form, set the variable's **Type** to **Enum**, then click **Set Enum** next to it.
+
+---
+
+### 🔵 What are Toggle Variables?
+
+A Toggle Variable holds a fixed value that you switch On or Off before running a command. When it is On, the value takes the place of the variable. When it is Off, the variable is left out as if it were not in the command. This suits optional flags, such as `${force}` with the value `--force` in `git push ${force} origin main`.
+
+To create one, open the **Add Command** or **Edit Command** form, set the variable's **Type** to **Toggle**, and enter its value. The value is required and is saved with the command. A switch appears next to the Type: it sets the On/Off state kept in the selected **Variables store location**.
+
+In the **Enter Variable Values** dialog, a Toggle shows a switch next to its value. You can change the switch, but not the value. A Toggle starts Off. The **Variables store location** decides where its On/Off state is kept: **Local**, **Global**, or **Off** (this session only).
+
+A Toggle never opens the dialog by itself. To change its switch, click **Edit Variables** in the run confirmation, or hold `Ctrl` (`⌘` on macOS) while clicking **Insert**.
 
 ---
 
