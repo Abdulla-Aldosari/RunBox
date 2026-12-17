@@ -8,10 +8,11 @@ Buttons with a unique `id` attribute. Located via `document.getElementById(id)`.
 
 | Button ID | Purpose |
 | - | - |
-| `btn-open-local-data-file` | Open workspace-local unified data JSON file in VS Code editor |
-| `btn-open-global-data-file` | Open global unified data JSON file in VS Code editor |
-| `btn-open-commands-file` | Open global `commands.json` file in VS Code editor |
-| `btn-ai-settings` | Open the AI Settings modal |
+| `btn-header-menu` | Gear button at the far right of the header; opens the header menu (`#header-menu`, anchored to the button's right edge so it grows to the left). Bound in `bindHeaderMenu()`: closes on outside click, item click, Escape (focus returns to the button), or Tab; ArrowUp/ArrowDown/Home/End move between enabled items |
+| `btn-open-local-data-file` | Header menu item: open workspace-local unified data JSON file in VS Code editor (disabled when no workspace is open) |
+| `btn-open-global-data-file` | Header menu item: open global unified data JSON file in VS Code editor |
+| `btn-open-commands-file` | Header menu item: open global `commands.json` file in VS Code editor |
+| `btn-ai-settings` | Header menu item: open the AI Settings modal |
 
 ### Commands Tab — `media/tabs/commands.js`
 

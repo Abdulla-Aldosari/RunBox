@@ -311,7 +311,7 @@ All files share the **same `window` global scope** — loaded as ordered `<scrip
 | 15 | `media/tabs/favorites.js` | "Favorites" tab | `renderFavoritesTab`, `bindFavoritesTabEvents` |
 | 16 | `media/tabs/variables.js` | "Variables" tab: lists every auto variable (`${@name}` token, current value, copy on click) and a format dropdown for each configurable one | `renderVariablesTab`, `renderAutoVarConfig`, `bindVariablesTabEvents` |
 | 17 | `media/tabs/categories.js` | "Categories & Groups" tab (also hosts the AI Create entry point) | `renderCategoriesTab`, `renderCategoriesModal`, `bindCategoriesTabEvents`, `bindCategoriesModalEvents` (also used by the Commands tab quick-add-group button), `isManageModalNameDuplicate`, `getManageModalNameError` (format first via `getNameFormatError`, then duplicate), `updateManageModalNameHint`, `executeManageModalConfirm` |
-| 18 | `media/render.js` | Master `render()` orchestrator + state hydration + event binding entry points. `render()` wraps the `#app` rebuild in `captureTableScroll()` / `restoreTableScroll()`. In the Recent, Favorites, and Commands tabs the page does not scroll: the tab card stretches to the panel bottom and only the table rows scroll inside `.table-scroll` under a sticky header. The Categories & Groups tab follows the same rule: `.manage-card` fills the panel bottom, `.manage-layout` fills the card, and only each `.manage-list` scrolls. `renderWorkspaceLabel()` renders the workspace label bar below the header: a plain text label in single-root mode; a `renderCustomSelect` dropdown (wrapperId `workspace-folder-select`) in multi-root mode, bound in `bindTopActions()` to post `setActiveWorkspaceFolder`. | `render`, `hydrateState`, `ensureSelectionDefaults`, `renderWorkspaceLabel`, `bindEvents`, `bindTopActions`, `bindTabs`, `bindModalDismiss`, `bindRowSelectionEvents` |
+| 18 | `media/render.js` | Master `render()` orchestrator + state hydration + event binding entry points. `render()` wraps the `#app` rebuild in `captureTableScroll()` / `restoreTableScroll()`. In the Recent, Favorites, and Commands tabs the page does not scroll: the tab card stretches to the panel bottom and only the table rows scroll inside `.table-scroll` under a sticky header. The Categories & Groups tab follows the same rule: `.manage-card` fills the panel bottom, `.manage-layout` fills the card, and only each `.manage-list` scrolls. `renderWorkspaceLabel()` renders the workspace label bar below the header: a plain text label in single-root mode; a `renderCustomSelect` dropdown (wrapperId `workspace-folder-select`) in multi-root mode, bound in `bindTopActions()` to post `setActiveWorkspaceFolder`. | `render`, `hydrateState`, `ensureSelectionDefaults`, `renderWorkspaceLabel`, `bindEvents`, `bindTopActions`, `bindHeaderMenu`, `bindTabs`, `bindModalDismiss`, `bindRowSelectionEvents` |
 | 19 | `media/messages.js` | Single `window.addEventListener("message", ...)` block — all extension messages are handled inline with `if (message.type === ...)` branches. No named handler functions are exported. | _(none — all logic is inline inside the listener)_ |
 | 20 | `media/main.js` | Loaded last. Contains: a `contextmenu` event listener (suppresses context menu unless text is selected), the tooltip IIFE (VS Code-style hover tooltips via event delegation), an IIFE that reports variable-field focus changes to the extension (`reportVariableFieldFocus`), and a single `vscode.postMessage({ type: "ready" })` call to signal the extension. No named post functions — all `postMessage` calls are inlined at their call sites throughout tabs and modals. | _(none)_ |
 
@@ -724,10 +724,11 @@ Buttons with a unique `id` attribute. Located via `document.getElementById(id)`.
 
 | Button ID | Purpose |
 | - | - |
-| `btn-open-local-data-file` | Open workspace-local unified data JSON file in VS Code editor |
-| `btn-open-global-data-file` | Open global unified data JSON file in VS Code editor |
-| `btn-open-commands-file` | Open global `commands.json` file in VS Code editor |
-| `btn-ai-settings` | Open the AI Settings modal |
+| `btn-header-menu` | Gear button at the far right of the header; opens the header menu (`#header-menu`, anchored to the button's right edge so it grows to the left). Bound in `bindHeaderMenu()`: closes on outside click, item click, Escape (focus returns to the button), or Tab; ArrowUp/ArrowDown/Home/End move between enabled items |
+| `btn-open-local-data-file` | Header menu item: open workspace-local unified data JSON file in VS Code editor (disabled when no workspace is open) |
+| `btn-open-global-data-file` | Header menu item: open global unified data JSON file in VS Code editor |
+| `btn-open-commands-file` | Header menu item: open global `commands.json` file in VS Code editor |
+| `btn-ai-settings` | Header menu item: open the AI Settings modal |
 
 #### Commands Tab — `media/tabs/commands.js`
 
