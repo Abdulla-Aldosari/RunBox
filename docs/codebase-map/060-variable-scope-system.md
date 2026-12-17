@@ -73,14 +73,36 @@ commandFormBuffer = {
   session: {}, // { [varName]: value }
   remember: {}, // { [varName]: "local"|"global"|"off" }
   variableMeta: "{}", // JSON string, also written by the Enum Manager
+  _typeStash: {}, // values set aside by setVarType(), restored on switching back before saving
 };
 ```
+
+`getVarType(name)` returns `"text"`, `"toggle"` or `"enum"` from `variableMeta`.
+`setVarType(name, type)` is called by the Type dropdown of each variable row.
+`getToggleState(name)` / `setToggleState(name, isOn)` read and write a Toggle's On/Off state in the variable's active scope.
 
 `captureNew(category, presetGroupId)` and `capture(command)` fill the buffer,
 `hasChanged()` compares it against the captured original, and `clear()` resets it.
 `flushScopeDataToState(commandId)` copies `local` / `global` / `session` / `remember`
 into `uiState` on submit. Cancelling simply calls `clear()`, so no snapshot or
 restore step is needed.
+
+## Variable Types (Text / Toggle / Enum)
+
+Each variable row of the command form has a Type dropdown (`var-type-wrap-{varName}`). An Enum shows the **Set Enum** button next to it and a Toggle shows its On/Off switch (`.variable-form-toggle`); Text shows nothing, and its dropdown fills the column.
+
+| Type | `variableMeta[name]` | What the scopes hold |
+| - | - | - |
+| **Text** | no entry | The typed value |
+| **Enum** | `{ type: "enum", enumValues }` | The picked or typed value. An Enum with no values is saved as Text |
+| **Toggle** | `{ type: "toggle", value }` | The On/Off state: `RUNBOX_TOGGLE_ON` for On, no value for Off |
+
+- A Toggle's value is part of the command, so it is the same in every scope and workspace. It is required: the form refuses to save an empty value, spaces only, or the empty value marker.
+- The Toggle state uses the scopes like any value, so Off (session-only) is allowed. With no stored state a Toggle is Off.
+- The form switch edits the state of the active scope in the buffer, and switching the scope shows that scope's state, the way a text input shows that scope's value. Save applies it; Cancel discards it.
+- `resolveCommandTemplate` and `highlightResolvedHtml` (through `getVariableSubstitution`) insert the value while On and remove the token while Off, with the same space handling as an empty value.
+- `getMissingVariables` never lists a Toggle, so a Toggle alone does not open the variable input modal. The switch is changed from **Edit Variables** in the Run Confirm modal, or by holding the modifier key while clicking **Insert**.
+- Switching between Text/Enum and Toggle moves the variable's scope values to `_typeStash` and restores the ones kept for the other kind. A new Toggle takes its value from the active scope's text value.
 
 ## Scope Indicator Dot (`.scope-value-dot`)
 

@@ -44,7 +44,7 @@
 | `normalizeFavoritesSection(input)` | Normalizes the "favorites" section to `{ commandIds:[] }` |
 | `normalizeDataFile(input)` | Normalizes the full unified data file via `DATA_SECTIONS` |
 | `normalizeGroups(input)` | Normalizes groups array (string and object items) |
-| `normalizeVariableMeta(input)` | Validates and normalizes `variableMeta` for enum variables |
+| `normalizeVariableMeta(input)` | Validates and normalizes `variableMeta`: Enum entries (`{ type: "enum", enumValues }`) and Toggle entries (`{ type: "toggle", value }`, value trimmed and non-empty) |
 | `normalizeWorkspaceCommandsSection(input)` | Normalizes the "workspaceCommands" section — `{ workspaceId, groups, commands }` — the private "Current Workspace" pseudo-category content. Commands here have no `categoryId` field (implicitly belong to the single pseudo-category) and are validated similarly to `normalizeCommandsData`, minus the category check. |
 
 `DATA_SECTIONS` is a registry object mapping each section name (`variables`, `favorites`, `workspaceCommands`) to its `{ default, normalize }` pair. `normalizeDataFile` walks this registry — it contains no section-specific validation logic itself. Adding a new section in the future requires only one new entry here plus a matching `readXxx`/`writeXxx` pair in `lib/storage.js`.

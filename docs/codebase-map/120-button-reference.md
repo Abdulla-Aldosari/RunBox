@@ -70,6 +70,7 @@ Buttons with a unique `id` attribute. Located via `document.getElementById(id)`.
 | `btn-confirm-run-no` | Cancel the run confirmation |
 | `btn-variable-input-confirm` | Confirm variable values and proceed |
 | `btn-variable-input-cancel` | Cancel variable input and discard buffer |
+| `.variable-modal-toggle` | On/Off switch of a Toggle variable (`role="switch"`, `aria-checked`, `data-variable-name`); Confirm stores On as `RUNBOX_TOGGLE_ON` in the active scope |
 | `btn-confirm-delete-yes` | Confirm command deletion |
 | `btn-confirm-delete-no` | Cancel command deletion |
 
@@ -111,7 +112,8 @@ One set of IDs serves both modes; only the visible labels differ.
 | `btn-command-form-cancel` | Discard the form buffer and return to the originating tab | Always |
 | `btn-insert-auto-var` | Open the auto variable popover next to the Command Template label | Only when `state.autoVariables` is not empty |
 | `.auto-var-chip` | Insert the chip's `data-token` (e.g. `${@date}`) at the template caret and close the popover | Inside the open popover |
-| `.btn-open-enum-manager` | Open the Enum values manager for a specific variable (`data-var-name`) | Only when template has variables |
+| `.btn-open-enum-manager` | Open the Enum values manager for a specific variable (`data-var-name`) | Only for a variable whose Type is Enum |
+| `.variable-form-toggle` | On/Off switch of a Toggle variable; sets its state in the active scope of the form buffer | Only for a variable whose Type is Toggle |
 | `.toggle-option-3` | Switch scope preference (`Local` / `Off` / `Global`) for a variable, within a `variable-remember-toggle` container | Only when template has variables |
 
 ---

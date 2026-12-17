@@ -61,7 +61,7 @@ Two separate execution contexts:
 | `normalizeFavoritesSection(input)` | Normalizes the "favorites" section to `{ commandIds:[] }` |
 | `normalizeDataFile(input)` | Normalizes the full unified data file via `DATA_SECTIONS` |
 | `normalizeGroups(input)` | Normalizes groups array (string and object items) |
-| `normalizeVariableMeta(input)` | Validates and normalizes `variableMeta` for enum variables |
+| `normalizeVariableMeta(input)` | Validates and normalizes `variableMeta`: Enum entries (`{ type: "enum", enumValues }`) and Toggle entries (`{ type: "toggle", value }`, value trimmed and non-empty) |
 | `normalizeWorkspaceCommandsSection(input)` | Normalizes the "workspaceCommands" section — `{ workspaceId, groups, commands }` — the private "Current Workspace" pseudo-category content. Commands here have no `categoryId` field (implicitly belong to the single pseudo-category) and are validated similarly to `normalizeCommandsData`, minus the category check. |
 
 `DATA_SECTIONS` is a registry object mapping each section name (`variables`, `favorites`, `workspaceCommands`) to its `{ default, normalize }` pair. `normalizeDataFile` walks this registry — it contains no section-specific validation logic itself. Adding a new section in the future requires only one new entry here plus a matching `readXxx`/`writeXxx` pair in `lib/storage.js`.
@@ -294,12 +294,12 @@ All files share the **same `window` global scope** — loaded as ordered `<scrip
 
 | Load Order | File | Purpose | Key Globals Declared |
 | - | - | - | - |
-| 1 | `media/state.js` | All mutable UI state + app data received from extension. `uiState.columnVisibility` (Description and Groups columns) and `uiState.actionButtonsVisibility` (Favorite, Insert, Copy and Explain row buttons) are restored from `localStorage` (keys `columnVisibility` and `actionButtonsVisibility`) and written back when the Commands tab "Show/Hide Columns" dropdown changes. `state.workspaceFolders` holds `Array<{ name, fsPath }>` received from the extension — populated only in multi-root workspaces. `aiState.modelsLoading` is `true` while the model list is being fetched from the API; set to `false` when the fetch completes or when no API key is saved for the selected provider. | `vscode`, `RUNBOX_EMPTY_VALUE`, `uiState`, `aiState`, `state`, `variableInputState`, `runConfirmState`, `aiExplainState`, `aiExplainLanguageState` |
+| 1 | `media/state.js` | All mutable UI state + app data received from extension. `uiState.columnVisibility` (Description and Groups columns) and `uiState.actionButtonsVisibility` (Favorite, Insert, Copy and Explain row buttons) are restored from `localStorage` (keys `columnVisibility` and `actionButtonsVisibility`) and written back when the Commands tab "Show/Hide Columns" dropdown changes. `state.workspaceFolders` holds `Array<{ name, fsPath }>` received from the extension — populated only in multi-root workspaces. `aiState.modelsLoading` is `true` while the model list is being fetched from the API; set to `false` when the fetch completes or when no API key is saved for the selected provider. | `vscode`, `RUNBOX_EMPTY_VALUE`, `RUNBOX_TOGGLE_ON`, `uiState`, `aiState`, `state`, `variableInputState`, `runConfirmState`, `aiExplainState`, `aiExplainLanguageState` |
 | 2 | `media/icons.js` | All inline SVG icon strings. Includes `icons.folder` (used by the workspace selector bar in multi-root mode). | `icons` |
 | 3 | `media/utils.js` | Pure utilities + custom select component system + scope draft helpers + actions cell renderer + row selection + notice system + template syntax highlighting + category/group/command helpers + favorites helpers + persist helpers + time helpers | `escapeHtml`, `escapeAttr`, `escapeRegExp`, `isModKeyPressed` (⌘ on macOS, Ctrl elsewhere), `IS_MAC_PLATFORM`, `MOD_KEY_LABEL`, `applyVariableShortcut`, `reportVariableFieldFocus`, `timeAgo`, `formatDateTime`, `generateEntityId`, `collectVariables` (user `${name}` variables only), `AUTO_VARIABLE_TOKEN_PATTERN` (`${@name}` auto variable tokens), `hasAutoVariables`, `mapAutoVariableValues`, `getAutoVariablePreviewValues`, `substituteAutoVariables`, `requestRunConfirmAutoValues` (posts `requestAutoVariables` so the Run Confirm modal shows and runs values computed when it opens; Run stays disabled until `autoVariablesResult` arrives for a command with `${@name}` tokens), `getMissingVariables`, `resolveCommandTemplate(command, autoValues?)` (keeps `${@name}` tokens for the extension unless `autoValues` is given), `wrapVariableTokensHtml`, `resolveGroupTitle`, `getCommandLocalDraft`, `getCommandGlobalDraft`, `getCommandSessionDraft`, `getCommandDraft`, `getCommandRemember`, `buildCommandVariablesPayload`, `updateScopeIndicatorDots`, `setSelectedCategory`, `getSelectedCategory`, `getSelectedCategoryGroups`, `getVisibleCommands`, `getEditingCommand`, `highlightTemplateHtml`, `highlightResolvedHtml`, `autoResizeTextarea`, `updateTemplateHighlight`, `insertTextAtCursor` (inserts text at a textarea caret via the native `insertText` edit so Ctrl+Z history is kept; falls back to `setRangeText`), `showNotice`, `showError`, `paintNotice`, `selectCommandRow`, `scrollToAndHighlight`, `captureTableScroll` / `restoreTableScroll` (keep the `.table-scroll` position across re-renders of the same table view; the view key is stamped on the element as `data-view-key`), `computeEdgeScrollDelta` (drag auto-scroll speed near the scroll-area edges), `bindCmdTitleLinks`, `isInFavorites`, `getFavoriteScope`, `persistFavorites`, `persistDataThenRender`, `persistCommandVariables`, `renderActionsCell`, `renderCustomSelect`, `bindCustomSelect` |
 | 3a | `media/name-rules.js` | Format rules for category and group names typed by the user: at most 40 characters, only letters (any language), numbers, spaces, and `- _ . & + # / ( ) :`, with at least one letter or number. Browser-only; loaded right after `utils.js`. | `NAME_MAX_LENGTH`, `normalizeName` (trim + collapse whitespace), `getNameFormatError` (first format problem or `""`) |
 | 5 | `media/markdown-parser.js` | Lightweight Markdown → HTML converter. Supports: `##`/`###` headings, `**bold**`, `*italic*`, `` `inline code` ``, fenced code blocks, `- lists`, `1. lists`, `> blockquote`, and `\| tables \|`. No external dependencies. | `renderMarkdown`, `inlineMarkdown` |
-| 6 | `media/modals/run-confirm.js` | Run Confirmation modal + Variable Input modal + Delete Confirm modal. | `renderToggleSwitch3`, `renderShellSelector`, `renderRunConfirmModal`, `renderVariableInputModal`, `renderDeleteConfirmModal` |
+| 6 | `media/modals/run-confirm.js` | Run Confirmation modal + Variable Input modal + Delete Confirm modal. | `renderToggleSwitch3`, `renderVariableToggleSwitch` (On/Off switch shared with the command form), `setVariableToggleSwitch`, `renderShellSelector`, `renderRunConfirmModal`, `renderVariableInputModal`, `renderDeleteConfirmModal` |
 | 7 | `media/modals/command-form.js` | Single source of truth for the Command form UI, used by both **Add** and **Edit** modes. Rendered as a full tab. All field and variable-scope state lives in `commandFormBuffer`; global state is only written on submit. | `COMMAND_FORM_CTX`, `commandFormBuffer`, `getUserVariableNames`, `renderAutoVariablePicker` ("Insert variable" link + popover of auto variable chips in the Command Template label row; empty when `state.autoVariables` is empty), `renderCommandFormVariables`, `renderCommandForm`, `transferVariableData`, `pruneOrphanVariables`, `flushScopeDataToState`, `closeCommandForm`, `bindCommandFormVariableInputs`, `bindCommandFormScopeToggles`, `bindCommandFormEnumButtons`, `bindCommandFormTemplateInput`, `bindAutoVariablePicker` (opens/closes the popover, inserts the clicked chip token at the template caret and closes the popover; closes on outside click or Escape; its document handler is removed in `closeCommandForm`), `refreshCommandFormVariables` (repaints only `#command-form-variables-host` while typing in the template, so the textarea keeps its native Ctrl+Z history), `validateCommandForm`, `submitAddCommand`, `submitEditCommand`, `bindCommandFormEvents` |
 | 8 | `media/modals/ai-settings.js` | AI Settings modal (provider selector + cascading model selector + API key) + localStorage model cache helpers + settings bind events | `renderAiSettingsModal`, `renderAiProviderSetupModal`, `bindAiSettingsEvents`, `getAiModelLabel`, `buildModelOptions`, `resolveSettingsModelId`, `getCachedModels`, `setModelsCache`, `clearModelsCache`, `getModelsCacheFetchedAt`, `formatTimeAgo` |
 | 9 | `media/modals/ai-generate.js` | AI Generate prompt, loading overlay (planning network (canvas, randomly drifting nodes with travelling pulses) + orb, then a live group list with per-group status, command count and an overall counter, driven by `aiState.progress`; finished groups rise to the top and a short closing flash plays before the results view; Cancel button posts `aiCancelGenerate`), results modal (shows `aiState.warnings`), and generate/results bind events | `renderAiPromptModal`, `renderAiLoadingOverlay`, `getAiLoadingText`, `mergeAiProgress`, `updateAiLoadingView`, `startAiPlanNet`, `riseAiFinishedRows`, `playAiLoadingFinale`, `cancelAiLoadingFinale`, `applyAiGenerateResult`, `renderAiResultsModal`, `bindAiGenerateEvents` |
@@ -392,14 +392,36 @@ commandFormBuffer = {
   session: {}, // { [varName]: value }
   remember: {}, // { [varName]: "local"|"global"|"off" }
   variableMeta: "{}", // JSON string, also written by the Enum Manager
+  _typeStash: {}, // values set aside by setVarType(), restored on switching back before saving
 };
 ```
+
+`getVarType(name)` returns `"text"`, `"toggle"` or `"enum"` from `variableMeta`.
+`setVarType(name, type)` is called by the Type dropdown of each variable row.
+`getToggleState(name)` / `setToggleState(name, isOn)` read and write a Toggle's On/Off state in the variable's active scope.
 
 `captureNew(category, presetGroupId)` and `capture(command)` fill the buffer,
 `hasChanged()` compares it against the captured original, and `clear()` resets it.
 `flushScopeDataToState(commandId)` copies `local` / `global` / `session` / `remember`
 into `uiState` on submit. Cancelling simply calls `clear()`, so no snapshot or
 restore step is needed.
+
+### Variable Types (Text / Toggle / Enum)
+
+Each variable row of the command form has a Type dropdown (`var-type-wrap-{varName}`). An Enum shows the **Set Enum** button next to it and a Toggle shows its On/Off switch (`.variable-form-toggle`); Text shows nothing, and its dropdown fills the column.
+
+| Type | `variableMeta[name]` | What the scopes hold |
+| - | - | - |
+| **Text** | no entry | The typed value |
+| **Enum** | `{ type: "enum", enumValues }` | The picked or typed value. An Enum with no values is saved as Text |
+| **Toggle** | `{ type: "toggle", value }` | The On/Off state: `RUNBOX_TOGGLE_ON` for On, no value for Off |
+
+- A Toggle's value is part of the command, so it is the same in every scope and workspace. It is required: the form refuses to save an empty value, spaces only, or the empty value marker.
+- The Toggle state uses the scopes like any value, so Off (session-only) is allowed. With no stored state a Toggle is Off.
+- The form switch edits the state of the active scope in the buffer, and switching the scope shows that scope's state, the way a text input shows that scope's value. Save applies it; Cancel discards it.
+- `resolveCommandTemplate` and `highlightResolvedHtml` (through `getVariableSubstitution`) insert the value while On and remove the token while Off, with the same space handling as an empty value.
+- `getMissingVariables` never lists a Toggle, so a Toggle alone does not open the variable input modal. The switch is changed from **Edit Variables** in the Run Confirm modal, or by holding the modifier key while clicking **Insert**.
+- Switching between Text/Enum and Toggle moves the variable's scope values to `_typeStash` and restores the ones kept for the other kind. A new Toggle takes its value from the active scope's text value.
 
 ### Scope Indicator Dot (`.scope-value-dot`)
 
@@ -608,6 +630,7 @@ All dropdowns use `renderCustomSelect()` + `bindCustomSelect()` from `media/util
 | AI Generate Modal — target shell | `ai-shell-select-wrap` | `media/modals/ai-generate.js` |
 | Command Form (Add + Edit) - target shell | `command-form-shell-wrap` | `media/modals/command-form.js` |
 | Variable inputs - enum type | `enum-var-wrap-{varName}` | `media/modals/run-confirm.js` (variable input modal), `media/modals/command-form.js` |
+| Command Form (Add + Edit) - variable type (Text / Toggle / Enum) | `var-type-wrap-{varName}` | `media/modals/command-form.js` |
 | Variables Tab — auto variable format (one per configurable variable: `date`, `time`) | `auto-var-{name}-format-wrap` | `media/tabs/variables.js` |
 | **Header** — workspace folder (multi-root only) | `workspace-folder-select` | `media/render.js` — visible only when `state.workspaceFolders.length > 1`; selecting a folder posts `setActiveWorkspaceFolder` to the extension |
 
@@ -763,6 +786,7 @@ Buttons with a unique `id` attribute. Located via `document.getElementById(id)`.
 | `btn-confirm-run-no` | Cancel the run confirmation |
 | `btn-variable-input-confirm` | Confirm variable values and proceed |
 | `btn-variable-input-cancel` | Cancel variable input and discard buffer |
+| `.variable-modal-toggle` | On/Off switch of a Toggle variable (`role="switch"`, `aria-checked`, `data-variable-name`); Confirm stores On as `RUNBOX_TOGGLE_ON` in the active scope |
 | `btn-confirm-delete-yes` | Confirm command deletion |
 | `btn-confirm-delete-no` | Cancel command deletion |
 
@@ -804,7 +828,8 @@ One set of IDs serves both modes; only the visible labels differ.
 | `btn-command-form-cancel` | Discard the form buffer and return to the originating tab | Always |
 | `btn-insert-auto-var` | Open the auto variable popover next to the Command Template label | Only when `state.autoVariables` is not empty |
 | `.auto-var-chip` | Insert the chip's `data-token` (e.g. `${@date}`) at the template caret and close the popover | Inside the open popover |
-| `.btn-open-enum-manager` | Open the Enum values manager for a specific variable (`data-var-name`) | Only when template has variables |
+| `.btn-open-enum-manager` | Open the Enum values manager for a specific variable (`data-var-name`) | Only for a variable whose Type is Enum |
+| `.variable-form-toggle` | On/Off switch of a Toggle variable; sets its state in the active scope of the form buffer | Only for a variable whose Type is Toggle |
 | `.toggle-option-3` | Switch scope preference (`Local` / `Off` / `Global`) for a variable, within a `variable-remember-toggle` container | Only when template has variables |
 
 ---
