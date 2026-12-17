@@ -21,6 +21,16 @@
 - [ ] The active tab shows its active state (highlighted/underlined) and the others do not
 - [ ] Close and reopen the panel — the previously selected tab is restored (persisted in `localStorage`)
 
+### 1.1 Header Gear Menu
+
+- [ ] The header's right side shows a single gear button (no separate JSON / AI Settings buttons)
+- [ ] Clicking the gear opens a menu below it, aligned to its right edge and growing to the left, fully inside the panel even when the panel is narrow
+- [ ] The menu lists **Open Local Data JSON**, **Open Global Data JSON**, **Open Global JSON**, a separator, then **AI Settings**
+- [ ] With no workspace open, **Open Local Data JSON** is disabled
+- [ ] Clicking an item runs it and closes the menu; clicking the gear again or anywhere outside closes it
+- [ ] Keyboard: focus the gear and press Enter or ArrowDown (focuses the first item) / ArrowUp (focuses the last); ArrowUp/ArrowDown/Home/End move between enabled items; Enter runs the item; Escape closes and returns focus to the gear; Tab closes
+- [ ] In Commands sort mode, Escape with the menu open closes only the menu, not sort mode
+
 ---
 
 ## 2. Recent Tab
@@ -210,8 +220,8 @@
 - [ ] Saved variable values are pre-filled in the input fields
 - [ ] Editing a field and clicking **Save Local**: saves to `.vscode/runbox.data.json` → green notice
 - [ ] Editing a field and clicking **Save Global**: saves to `~/.runbox/data.json` → green notice
-- [ ] **Open Local Data JSON** button: opens the file in VS Code editor; prompts to create it if it doesn't exist
-- [ ] **Open Global Data JSON** button: opens the file in VS Code editor; prompts to create it if it doesn't exist
+- [ ] **Open Local Data JSON** (header gear menu): opens the file in VS Code editor; prompts to create it if it doesn't exist
+- [ ] **Open Global Data JSON** (header gear menu): opens the file in VS Code editor; prompts to create it if it doesn't exist
 - [ ] The first time a local variable or local favorite is saved in a fresh workspace, a one-time notice appears: `Created file ".vscode/runbox.data.json". You can change this location anytime in workspace settings.` with an "Open Settings" action; saving again does not repeat the notice
 
 ### 9.1 Auto-Variables
@@ -233,7 +243,7 @@
 - [ ] Successful generation shows a list of result items, each with: Title, Description, Command
 - [ ] **Insert** button per result: adds that command to the commands data → the command appears in the Commands tab → green notice
 - [ ] **Discard** button per result: removes that item from the results list
-- [ ] **AI Settings (⚙)** button opens the AI Settings modal (see §11)
+- [ ] **AI Settings** item in the header gear menu opens the AI Settings modal (see §11)
 
 ---
 
