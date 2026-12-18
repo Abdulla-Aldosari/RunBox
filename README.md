@@ -54,6 +54,28 @@ Names can be up to 40 characters, use letters, numbers, spaces, and `- _ . & + #
 
 Add `${variableName}` placeholders to any command template. When you run or use the command, a dialog prompts you to fill in the values.
 
+#### Variable Types
+
+Each variable in the **Add Command** and **Edit Command** forms has a **Type** dropdown next to it:
+
+| Type       | What it holds                            | Best for                                 |
+| ---------- | ---------------------------------------- | ---------------------------------------- |
+| **Text**   | A value you type each time (the default) | Names, paths, numbers                    |
+| **Toggle** | A fixed value you switch On or Off       | Optional flags such as `-y` or `--force` |
+| **Enum**   | A value you pick from a list you define  | A few known options such as `dev`/`prod` |
+
+#### Toggle Variables
+
+A Toggle holds a fixed value that you switch On or Off before running a command. While it is **On**, the value takes the place of the variable. While it is **Off**, the variable is left out as if it were not in the command, for example `${force}` with the value `--force` in `git push ${force} origin main`.
+
+![Variables Toggle Switch](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/toggle-switch.gif)
+
+1. In the command form, set the variable's **Type** to **Toggle** and enter its value. The value is required and is saved with the command.
+2. Use the switch that appears next to the Type to set its On/Off state. A Toggle starts **Off**.
+3. In the **Enter Variable Values** dialog a Toggle shows a switch next to its value. You can change the switch but not the value. A Toggle alone never opens the dialog: click **Edit Variables** in the run confirmation, or hold **Ctrl** (⌘ on macOS) while clicking **Insert**.
+
+The On/Off state is kept in the scope chosen under **Variables store location**, so it follows the same rules as any other value.
+
 #### Three Independent Scopes
 
 Each variable value can be saved in one of three independent scopes:
@@ -64,9 +86,9 @@ Each variable value can be saved in one of three independent scopes:
 | **Global** | `~/.runbox/data.json`                                                              | Values shared across all projects      |
 | **Off**    | Session memory only, never written to disk                                         | One-time values you don't need to keep |
 
-Switching the scope toggle never deletes the value stored in the other scopes.
+Switching the scope never deletes the value stored in the other scopes.
 
-![Variables: Three Independent Scopes](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/variables-three-independent-scopes.gif)
+![Variables Scopes And Types](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/variable-scopes-and-types.gif)
 
 #### Auto Variables
 
@@ -76,7 +98,7 @@ Switching the scope toggle never deletes the value stored in the other scopes.
 
 #### Enum Variables
 
-Predefine a fixed list of options for a variable and pick one from a dropdown when you run the command, for example `${env}` with `dev`, `staging`, and `production`.
+Predefine a fixed list of options for a variable and pick one from a dropdown when you run the command, for example `${env}` with `dev`, `staging`, and `production`. To define the options, set the variable's **Type** to **Enum** and click **Set Enum** next to it.
 
 ![Enum Variables](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/enum-variables.gif)
 
