@@ -15,6 +15,7 @@ lib/
 .vscode/
 .github/
 testing/
+demo/
 media/dev/
 
 # Config and rules
