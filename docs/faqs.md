@@ -80,6 +80,14 @@ Yes. In the **Commands** tab, open the **Columns** dropdown (**Show/Hide Columns
 
 Unchecking a button removes it from the Actions column in the **Commands**, **Favorites**, **Recent**, and **Search** tabs. All of them are shown by default, and your choice is remembered between sessions.
 
+To hide every optional button, uncheck all four in the dropdown:
+
+![The Columns dropdown with all four action buttons unchecked and the buttons hidden](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/can-i-hide-buttons.png)
+
+With all four checked (the default), every button is shown:
+
+![The Actions column with all action buttons shown](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/can-i-hide-buttons-2.png)
+
 **Run**, **Edit**, **Delete**, and **Go to command** are always shown. In the **Favorites** tab, the button that removes a command from your favorites is also always shown.
 
 ---
@@ -104,6 +112,8 @@ Search is unavailable while the Add or Edit form is open, so unsaved changes are
 ## 🏷️ Variables
 
 ### 🔵 How do the three variable scopes work?
+
+![The three variable scopes](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/three-variable-scopes.png)
 
 Every variable in a command can be saved in one of three independent scopes. The **Local / Off / Global** toggle on each variable row controls which scope is active for that variable:
 
@@ -133,6 +143,8 @@ Because of the `@` marker, names such as `${date}` or `${username}` remain avail
 
 To add one without typing it, click **Insert variable** above the **Command Template** field and choose a variable. It is inserted at the cursor (or replaces the selected text). Hover a variable to see its description and current value.
 
+![Add auto variables without typing](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/auto-variables-faqs.png)
+
 `${@date}` and `${@time}` are computed when you run, use, or copy a command. The **Run** confirmation dialog computes them when it opens, and runs exactly the values it displays.
 
 > [!NOTE]
@@ -151,6 +163,8 @@ To define enum options, open the **Add Command** or **Edit Command** form, set t
 ### 🔵 What are Toggle Variables?
 
 A Toggle Variable holds a fixed value that you switch On or Off before running a command. When it is On, the value takes the place of the variable. When it is Off, the variable is left out as if it were not in the command. This suits optional flags, such as `${force}` with the value `--force` in `git push ${force} origin main`.
+
+![Variables Toggle Switch](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/toggle-switch.gif)
 
 To create one, open the **Add Command** or **Edit Command** form, set the variable's **Type** to **Toggle**, and enter its value. The value is required and is saved with the command. A switch appears next to the Type: it sets the On/Off state kept in the selected **Variables store location**.
 
