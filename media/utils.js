@@ -1647,6 +1647,27 @@ function renderCustomSelect(wrapperId, btnId, menuId, options, selectedValue, bt
 }
 
 /**
+ * Works out where a dropdown menu drawn with position: fixed goes, so that no scrolling or clipping parent can cut it.
+ * It opens below the button; when the space below is too small and there is more room above, it opens above.
+ * @param {{top:number,bottom:number,left:number,width:number}} btnRect - the button rectangle
+ * @param {number} menuHeight - height of the open menu
+ * @param {number} viewportWidth
+ * @param {number} viewportHeight
+ * @returns {{top:number,left:number,width:number,openUp:boolean}}
+ */
+function computeFixedMenuPosition(btnRect, menuHeight, viewportWidth, viewportHeight) {
+  const MENU_GAP = 4;
+  const MIN_MENU_WIDTH = 160;
+  const spaceBelow = viewportHeight - btnRect.bottom - MENU_GAP;
+  const spaceAbove = btnRect.top - MENU_GAP;
+  const openUp = menuHeight > spaceBelow && spaceAbove > spaceBelow;
+  const width = Math.max(btnRect.width, MIN_MENU_WIDTH);
+  const top = openUp ? Math.max(0, btnRect.top - MENU_GAP - menuHeight) : btnRect.bottom + MENU_GAP;
+  const left = Math.max(0, Math.min(btnRect.left, viewportWidth - width));
+  return { top, left, width, openUp };
+}
+
+/**
  * Generic custom dropdown event binder.
  * @param {string} wrapperId - id of the .cs-wrap element
  * @param {string} btnId     - id of the toggle button
@@ -1657,6 +1678,8 @@ function renderCustomSelect(wrapperId, btnId, menuId, options, selectedValue, bt
  * downward by default and flip upward automatically when the space below is
  * insufficient. Menus rendered with `menuUp: true` keep the `cs-menu-up` class
  * and are never auto-flipped.
+ * A menu inside the variable input dialog, whose box scrolls and would clip it, is drawn with position: fixed
+ * (computeFixedMenuPosition) and closes when the page scrolls or resizes.
  */
 function bindCustomSelect(wrapperId, btnId, menuId, onChange) {
   const wrap = document.getElementById(wrapperId);
@@ -1693,6 +1716,18 @@ function bindCustomSelect(wrapperId, btnId, menuId, onChange) {
     menu.classList.toggle("cs-menu-up", openUp);
   }
 
+  // The variable input dialog box scrolls, so an absolute menu would be cut by it.
+  const floating = Boolean(wrap && wrap.closest("#variable-input-overlay"));
+
+  function placeFloatingMenu() {
+    menu.classList.add("cs-menu-fixed");
+    menu.style.setProperty("--cs-fixed-width", `${Math.max(btn.getBoundingClientRect().width, 160)}px`);
+    const position = computeFixedMenuPosition(btn.getBoundingClientRect(), menu.getBoundingClientRect().height, window.innerWidth, window.innerHeight);
+    menu.style.setProperty("--cs-fixed-top", `${position.top}px`);
+    menu.style.setProperty("--cs-fixed-left", `${position.left}px`);
+    menu.style.setProperty("--cs-fixed-width", `${position.width}px`);
+  }
+
   function closeMenu() {
     if (!menu.hidden) {
       menu.hidden = true;
@@ -1700,6 +1735,10 @@ function bindCustomSelect(wrapperId, btnId, menuId, onChange) {
     }
     document.removeEventListener("pointerdown", onPointerDown, true);
     window.removeEventListener("blur", onWindowBlur);
+    if (floating) {
+      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("resize", closeMenu);
+    }
   }
 
   function onPointerDown(e) {
@@ -1718,7 +1757,13 @@ function bindCustomSelect(wrapperId, btnId, menuId, onChange) {
       closeMenu();
     } else {
       menu.hidden = false;
-      applyAutoDirection();
+      if (floating) {
+        placeFloatingMenu();
+        window.addEventListener("scroll", closeMenu, true);
+        window.addEventListener("resize", closeMenu);
+      } else {
+        applyAutoDirection();
+      }
       btn.setAttribute("aria-expanded", "true");
       // Highlight the currently selected item when the menu opens
       menu.querySelectorAll(".cs-item").forEach(function (el) {

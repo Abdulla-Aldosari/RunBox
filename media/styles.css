@@ -1595,6 +1595,16 @@ code {
   max-height: 27px;
 }
 
+/* Drawn relative to the window (position set by bindCustomSelect) so a scrolling dialog box cannot clip it. */
+.cs-menu.cs-menu-fixed {
+  position: fixed;
+  top: var(--cs-fixed-top, 0);
+  left: var(--cs-fixed-left, 0);
+  bottom: auto;
+  width: var(--cs-fixed-width, 160px);
+  min-width: 0;
+}
+
 .cs-menu-up {
   top: auto;
   bottom: calc(100% + 4px);

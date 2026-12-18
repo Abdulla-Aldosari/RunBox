@@ -35,6 +35,7 @@ const TESTS = [
   { label: "NameRules", header: "Name Rules test :", file: "testing/name-rules.test.js" },
   { label: "ActionButtons", header: "Action Buttons test :", file: "testing/action-buttons.test.js" },
   { label: "Search", header: "Search test :", file: "testing/search.test.js" },
+  { label: "CustomSelect", header: "Custom Select test :", file: "testing/custom-select.test.js" },
   { label: "Inline-Styles", header: "Inline Styles test :", file: "testing/style-lint.test.js" },
 ];
 
