@@ -42,3 +42,5 @@ The `menuUp` argument of `renderCustomSelect()` (forwarded to the `cs-menu` clas
 - `false` / omitted — the menu opens downward by default. `bindCustomSelect()` measures the rendered menu height (already capped by `.cs-menu-items-wrapper { max-height: 300px }`) against the space below the button at open time; when that space is insufficient, the menu flips upward via `cs-menu-up`. If neither side fits, it uses the side with more space.
 
 Direction is computed on every open, so it re-evaluates as the page scrolls or the panel resizes.
+
+A dropdown inside the variable input dialog (`#variable-input-overlay`), whose box scrolls and would clip an absolutely positioned menu, is drawn relative to the window instead. `computeFixedMenuPosition()` (`media/utils.js`, a pure function covered by `testing/custom-select.test.js`) places it below the button, above it when the space below is too small and the space above is larger, and always inside the window. The menu closes when the page scrolls or the window resizes.
