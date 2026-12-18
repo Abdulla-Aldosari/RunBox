@@ -962,6 +962,9 @@ td.actions-cell {
 
 .template-cell {
   white-space: pre-wrap;
+  /* A long piece with no spaces (for example a filter chain) is broken at the box edge instead of
+     widening the Template column, which would make the whole table scroll sideways. */
+  overflow-wrap: anywhere;
   padding: 6px 8px;
   margin-block: auto;
   border-radius: var(--runbox-cornerRadius-small, 4px);
@@ -1824,7 +1827,7 @@ code {
 /* Template Column */
 .commands-table .main-t-template-column,
 .favorites-table .main-t-template-column {
-  min-width: 450px;
+  min-width: 300px;
   width: 100%;
 }
 
@@ -4207,11 +4210,5 @@ mark.search-hit {
   .search-table .search-t-template-column {
     grid-area: template;
     padding-top: 0;
-  }
-
-  /* A long piece with no spaces (for example a filter chain) may be wider than the
-     box; it is broken at the edge instead of spilling out of it. */
-  .search-table .template-cell {
-    overflow-wrap: anywhere;
   }
 }
