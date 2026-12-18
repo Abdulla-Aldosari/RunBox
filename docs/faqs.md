@@ -78,9 +78,24 @@ Yes. In the **Commands** tab, open the **Columns** dropdown (**Show/Hide Columns
 - **Copy**
 - **Explain**
 
-Unchecking a button removes it from the Actions column in the **Commands**, **Favorites**, and **Recent** tabs. All of them are shown by default, and your choice is remembered between sessions.
+Unchecking a button removes it from the Actions column in the **Commands**, **Favorites**, **Recent**, and **Search** tabs. All of them are shown by default, and your choice is remembered between sessions.
 
 **Run**, **Edit**, **Delete**, and **Go to command** are always shown. In the **Favorites** tab, the button that removes a command from your favorites is also always shown.
+
+---
+
+### 🔵 How do I search for a command?
+
+Click the magnifier button at the top of the panel, next to the gear, or press **Ctrl+F** (**Cmd+F** on macOS) anywhere in the panel. A **Search** tab opens after **Commands**, with the cursor in its search box.
+
+- **What is searched:** the Title, Description, Template, and the Category / Group name of every command, including the commands of **Current Workspace**. Letter case does not matter, and every word you type must appear somewhere in the command: `docker build` finds a command that has both words, even in different fields.
+- **Results:** the matching words are highlighted. Commands whose Title matches come first, then Description and Template matches, then Category / Group matches. The counter next to the box shows how many commands matched.
+- **Filter:** the dropdown on the right limits the search to one category (**All categories** by default).
+- **Moving between results:** use the up and down buttons, or the **Up** / **Down** arrow keys and **Enter** / **Shift+Enter** in the search box. **Enter** only moves the highlight; it never runs a command.
+- **Actions:** each result has the same buttons as the **Commands** tab (Run, Use, Copy, Favorite, Edit, Delete, Explain). After editing a command, you return to the search results.
+- **Closing:** press **Esc** to clear the box, and **Esc** again (or click the **X** on the tab) to close it. You go back to the tab you came from, and the next search starts empty.
+
+Search is unavailable while the Add or Edit form is open, so unsaved changes are never lost, and **Ctrl+F** is ignored while a dialog is showing.
 
 ---
 

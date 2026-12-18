@@ -828,6 +828,7 @@ function getWebviewHtml(webview, extensionUri, isDev = false, devModuleFiles = [
   const tabsFavoritesUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "tabs", "favorites.js"));
   const tabsVariablesUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "tabs", "variables.js"));
   const tabsCategoriesUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "tabs", "categories.js"));
+  const tabsSearchUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "tabs", "search.js"));
 
   // 4. Render orchestrator
   const renderUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "render.js"));
@@ -879,6 +880,7 @@ function getWebviewHtml(webview, extensionUri, isDev = false, devModuleFiles = [
   <script nonce="${nonce}" src="${tabsFavoritesUri}"></script>
   <script nonce="${nonce}" src="${tabsVariablesUri}"></script>
   <script nonce="${nonce}" src="${tabsCategoriesUri}"></script>
+  <script nonce="${nonce}" src="${tabsSearchUri}"></script>
 
   <!-- 4. Render orchestrator (calls tab/modal renderers — must come after them) -->
   <script nonce="${nonce}" src="${renderUri}"></script>

@@ -71,6 +71,7 @@ const baseScopes = [
   "render", // media/render.js: UI rendering
   "run-confirm", // media/modals/run-confirm.js: run confirmation and variable input modals
   "schemas", // lib/ai/schemas.js: AI response schemas
+  "search", // media/tabs/search.js: Search tab, search logic and results table
   "security", // SECURITY.md and security-related workflows
   "settings", // docs/settings.md and extension settings behavior
   "state", // media/state.js: webview state objects and their hydration

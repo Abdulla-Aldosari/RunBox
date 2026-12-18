@@ -16,6 +16,7 @@
   --runbox-editor-background: var(--vscode-editor-background);
   --runbox-editor-font-family: var(--vscode-editor-font-family);
   --runbox-editor-foreground: var(--vscode-editor-foreground);
+  --runbox-editor-findMatchHighlightBackground: var(--vscode-editor-findMatchHighlightBackground);
   --runbox-editorHoverWidget-background: var(--vscode-editorHoverWidget-background);
   --runbox-editorHoverWidget-border: var(--vscode-editorHoverWidget-border);
   --runbox-editorHoverWidget-foreground: var(--vscode-editorHoverWidget-foreground);
@@ -128,7 +129,8 @@ button:focus:not(.d-focus) {
 
 /* Gear menu: the button sits at the far right, so the menu is anchored to the
    button's right edge and grows to the left. */
-.btn.icon-btn.header-menu-btn {
+.btn.icon-btn.header-menu-btn,
+.btn.icon-btn.header-search-btn {
   width: 27px;
   height: 27px;
 }
@@ -4030,4 +4032,186 @@ kbd {
 
 .md-table tr:nth-child(even) td {
   background: var(--runbox-input-background);
+}
+
+/* ===== Search tab ===== */
+
+/* Tab bar entry: the tab and its close (X) button share one active background. */
+.tab-group {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-group.active {
+  background: color-mix(in srgb, var(--runbox-editor-background) 85%, var(--runbox-foreground));
+  border-bottom-color: var(--runbox-editor-foreground);
+}
+
+.tab-group .tab {
+  border-bottom: none;
+  background: transparent;
+  padding-right: 8px;
+}
+
+.tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  margin: 4px 8px 4px 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--runbox-cornerRadius-small, 4px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.tab-close:hover:not(:disabled) {
+  opacity: 1;
+  background: color-mix(in srgb, var(--runbox-foreground) 15%, transparent);
+}
+
+.tab-close:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tab-close svg {
+  pointer-events: none;
+}
+
+.search-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-input-wrap {
+  flex: 1 1 220px;
+  min-width: 160px;
+  max-width: 480px;
+}
+
+.search-count {
+  min-width: 70px;
+  white-space: nowrap;
+}
+
+.search-category-wrap {
+  margin-left: auto;
+}
+
+.search-empty {
+  margin: 12px 0 0;
+}
+
+/* The words that matched the search; the same color the editor uses for find matches. */
+mark.search-hit {
+  background: var(--runbox-editor-findMatchHighlightBackground, rgba(234, 92, 0, 0.33));
+  color: inherit;
+  border-radius: 2px;
+}
+
+.search-description {
+  margin-top: 2px;
+}
+
+/* Scrolled-into-view rows must not hide under the sticky header. */
+.table-card .table-scroll:has(.search-table) {
+  scroll-padding-top: 40px;
+}
+
+.search-table .search-t-title-column {
+  width: 1%;
+  max-width: 300px;
+  min-width: 180px;
+}
+
+.search-table .search-t-template-column {
+  width: 100%;
+  min-width: 300px;
+}
+
+.search-table .search-t-groups-column {
+  width: 1%;
+  max-width: 260px;
+  min-width: 80px;
+  color: var(--runbox-descriptionForeground);
+}
+
+.search-table .search-t-action-column {
+  width: 1%;
+}
+
+/* Narrow panel: each result becomes three rows instead of a wide table, so the
+   table never needs a horizontal scrollbar. Row 1 holds the Title and Actions,
+   row 2 the Cat/Group as a small line, and row 3 the Template at full width.
+   The panel width is the webview width, so a media query measures it. */
+@media (max-width: 800px) {
+  .search-table,
+  .search-table tbody {
+    display: block;
+  }
+
+  .search-table thead {
+    display: none;
+  }
+
+  .search-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title actions"
+      "groups groups"
+      "template template";
+    column-gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--runbox-panel-border);
+  }
+
+  .search-table td {
+    border-bottom: none;
+  }
+
+  /* The wide layout gives each column a width, a minimum and a maximum. Those rules
+     are as specific as these, so they are reset here: a percentage width would be
+     measured against the grid area and squeeze the text into a narrow strip. */
+  .search-table .search-t-title-column,
+  .search-table .search-t-template-column,
+  .search-table .search-t-groups-column,
+  .search-table .search-t-action-column {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .search-table .search-t-title-column {
+    grid-area: title;
+  }
+
+  .search-table .search-t-action-column {
+    grid-area: actions;
+  }
+
+  .search-table .search-t-groups-column {
+    grid-area: groups;
+    padding-top: 0;
+    padding-bottom: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+  }
+
+  .search-table .search-t-template-column {
+    grid-area: template;
+    padding-top: 0;
+  }
+
+  /* A long piece with no spaces (for example a filter chain) may be wider than the
+     box; it is broken at the edge instead of spilling out of it. */
+  .search-table .template-cell {
+    overflow-wrap: anywhere;
+  }
 }

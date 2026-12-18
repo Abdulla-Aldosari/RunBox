@@ -76,6 +76,12 @@ const uiState = {
   sortingMode: false,
   editingCommandId: null,
   editSourceTab: null,
+  // Search tab (transient: never persisted, starts empty every time it opens).
+  searchOpen: false, // true while the Search tab exists in the tab bar
+  searchQuery: "",
+  searchCategoryId: "all", // "all" or a category id (CURRENT_WORKSPACE_CATEGORY_ID included)
+  searchReturnTab: null, // tab to go back to when the Search tab is closed
+  searchSelectedCommandRowId: null, // the highlighted result; its position is derived from this id
   pendingScrollCommandId: null,
   pendingSaveMessage: null,
   commandLocalDrafts: {}, // { [commandId]: { [varName]: value } } — workspace-local scope

@@ -846,6 +846,31 @@ function isWorkspaceCommand(commandId) {
 }
 
 /**
+ * Returns the "Category / Group" label shown in the Cat/Group column of the
+ * Favorites and Search tables. Commands of the "Current Workspace" pseudo-category
+ * use that name as their category. Falls back to "-" when neither is known.
+ * @param {object} command
+ * @returns {string}
+ */
+function getCommandCatGroupLabel(command) {
+  const isWsCmd = isWorkspaceCommand(command.id);
+  const category = isWsCmd
+    ? null
+    : (state.data.categories || []).find(function (c) {
+        return c.id === command.categoryId;
+      });
+  const categoryTitle = isWsCmd ? "Current Workspace" : category ? category.title || "" : "";
+  const groups = isWsCmd ? state.workspaceCommands.groups || [] : category ? category.groups || [] : [];
+  const groupTitle = resolveGroupTitle(command.groupId || "", groups);
+  const hasGroup = !!groupTitle && groupTitle !== "-";
+
+  if (categoryTitle && hasGroup) {
+    return `${categoryTitle} / ${groupTitle}`;
+  }
+  return categoryTitle || (hasGroup ? groupTitle : "") || "-";
+}
+
+/**
  * Returns the currently selected category object, or null if none matches.
  * When the "Current Workspace" pseudo-category is selected, returns a synthetic
  * category object backed by state.workspaceCommands.groups (only when a workspace
@@ -1161,7 +1186,15 @@ function paintNotice() {
  * @returns {string}
  */
 function getTableScrollViewKey() {
-  return [uiState.editingCommandId ? "edit" : uiState.activeTab, uiState.selectedCategoryId, uiState.selectedGroupId, uiState.favoritesScope].join("|");
+  // The Search tab's query and filter are part of the key, so new results start at the top.
+  return [
+    uiState.editingCommandId ? "edit" : uiState.activeTab,
+    uiState.selectedCategoryId,
+    uiState.selectedGroupId,
+    uiState.favoritesScope,
+    uiState.activeTab === "search" ? uiState.searchQuery : "",
+    uiState.activeTab === "search" ? uiState.searchCategoryId : "",
+  ].join("|");
 }
 
 /**
@@ -1242,6 +1275,8 @@ function selectCommandRow(commandId) {
     stateKey = "favoritesSelectedCommandRowId";
   } else if (tab === "commands") {
     stateKey = "commandsSelectedCommandRowId";
+  } else if (tab === "search") {
+    stateKey = "searchSelectedCommandRowId";
   } else {
     return; // Not a table tab
   }

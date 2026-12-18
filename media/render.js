@@ -181,6 +181,7 @@ function renderWorkspaceLabel() {
  */
 function render() {
   ensureSelectionDefaults();
+  ensureSearchDefaults();
 
   const app = document.getElementById("app");
 
@@ -200,6 +201,7 @@ function render() {
 
   const selectedCategory = getSelectedCategory();
   const tableScrollSnapshot = captureTableScroll();
+  const searchFocusSnapshot = captureSearchInputFocus();
 
   app.innerHTML = `
     <div class="layout">
@@ -207,6 +209,7 @@ function render() {
         <h1>RunBox</h1>
         <div class="header-actions">
           ${typeof renderDevToolsOverlay === "function" ? `<button id="btn-open-dev-tools" class="btn small secondary" data-tooltip="Open Dev Tools">Dev Tools</button>` : ""}
+          <button id="btn-open-search" class="btn small secondary icon-btn header-search-btn" type="button" aria-label="Search commands" data-tooltip="${isSearchFormOpen() ? "Finish editing to search" : `Search commands (${MOD_KEY_LABEL}+F)`}" ${isSearchFormOpen() ? "disabled" : ""}>${icons.search}</button>
           <div class="cs-wrap header-menu-wrap" id="header-menu-wrap">
             <button id="btn-header-menu" class="btn small secondary icon-btn header-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="header-menu" aria-label="Settings and data files" data-tooltip="Settings and data files">${icons.settings}</button>
             <div class="cs-menu header-menu" id="header-menu" role="menu" aria-labelledby="btn-header-menu" hidden>
@@ -228,6 +231,7 @@ function render() {
           <button class="tab d-focus ${!uiState.editingCommandId && uiState.activeTab === "favorites" ? "active" : ""}" data-tab="favorites">${icons.heart} Favorites</button>
           <button class="tab d-focus ${!uiState.editingCommandId && uiState.activeTab === "categories" ? "active" : ""}" data-tab="categories">${icons.group} Categories & Groups</button>
           <button class="tab d-focus ${!uiState.editingCommandId && uiState.activeTab === "commands" ? "active" : ""}" data-tab="commands">${icons.command} Commands</button>
+          ${renderSearchTabButton()}
           <button class="tab d-focus tab-push-right ${!uiState.editingCommandId && uiState.activeTab === "variables" ? "active" : ""}" data-tab="variables">${icons.variables} Variables</button>
         </div>
       </section>
@@ -245,9 +249,11 @@ function render() {
                   ? renderCommandsTab(selectedCategory)
                   : uiState.activeTab === "add"
                     ? renderCommandForm("add")
-                    : uiState.activeTab === "variables"
-                      ? renderVariablesTab()
-                      : ""
+                    : uiState.activeTab === "search"
+                      ? renderSearchTab()
+                      : uiState.activeTab === "variables"
+                        ? renderVariablesTab()
+                        : ""
       }
       ${renderVariableInputModal()}
       ${renderRunConfirmModal()}
@@ -270,6 +276,7 @@ function render() {
   restoreTableScroll(tableScrollSnapshot);
   paintNotice();
   bindEvents();
+  restoreSearchInputFocus(searchFocusSnapshot);
   // Auto-resize template textareas and initialize syntax highlight overlay
   document.querySelectorAll(".template-textarea").forEach(function (el) {
     autoResizeTextarea(el);
@@ -454,6 +461,10 @@ function bindEvents() {
     bindVariablesTabEvents();
   }
 
+  if (uiState.activeTab === "search") {
+    bindSearchTabEvents();
+  }
+
   bindCommandActionButtons();
   bindRowSelectionEvents();
 }
@@ -466,7 +477,7 @@ function bindEvents() {
  */
 function bindRowSelectionEvents() {
   const tab = uiState.activeTab;
-  if (tab !== "recent" && tab !== "favorites" && tab !== "commands") {
+  if (tab !== "recent" && tab !== "favorites" && tab !== "commands" && tab !== "search") {
     return;
   }
   document.querySelectorAll("tr[data-command-id]").forEach(function (row) {
@@ -509,6 +520,11 @@ function bindTopActions() {
     openLocalDataFileButton.addEventListener("click", function () {
       vscode.postMessage({ type: "openLocalDataFile" });
     });
+  }
+
+  const openSearchButton = document.getElementById("btn-open-search");
+  if (openSearchButton) {
+    openSearchButton.addEventListener("click", openSearchTab);
   }
 
   bindHeaderMenu();
@@ -622,6 +638,11 @@ function bindHeaderMenu() {
 }
 
 function bindTabs() {
+  const closeSearchButton = document.getElementById("btn-close-search");
+  if (closeSearchButton) {
+    closeSearchButton.addEventListener("click", closeSearchTab);
+  }
+
   document.querySelectorAll(".tab").forEach(function (tabButton) {
     tabButton.addEventListener("click", function () {
       const nextTab = tabButton.dataset.tab;

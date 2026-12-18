@@ -31,6 +31,66 @@
 - [ ] Keyboard: focus the gear and press Enter or ArrowDown (focuses the first item) / ArrowUp (focuses the last); ArrowUp/ArrowDown/Home/End move between enabled items; Enter runs the item; Escape closes and returns focus to the gear; Tab closes
 - [ ] In Commands sort mode, Escape with the menu open closes only the menu, not sort mode
 
+### 1.2 Search Tab
+
+Prepare a few commands in two categories, one with a description, one with a long template, one with a `${variable}`, and some "Current Workspace" commands.
+
+**Opening and closing**
+
+- [ ] A magnifier button sits before the gear in the header; its tooltip shows Ctrl+F (Cmd+F on macOS)
+- [ ] Clicking it opens a **Search** tab after **Commands** with an X button; the tab is active and the search box has focus and is empty
+- [ ] Before typing, the tab shows only a hint, no table and an empty counter; the previous/next buttons are disabled
+- [ ] Ctrl+F opens the tab from each of Recent, Favorites, Categories & Groups, Commands, and Variables; with the tab already active it focuses the box and selects its text
+- [ ] Ctrl+F still works with a non-Latin keyboard layout active (for example Arabic)
+- [ ] Opening Search while Commands sort mode is on turns sort mode off
+- [ ] Clicking X (or pressing Escape twice) closes the tab and returns to the tab it was opened from; opening it again starts with an empty box and "All categories"
+- [ ] Switching to another tab keeps the Search tab and its query; clicking it again shows the same results
+- [ ] Escape with text in the box clears the text (the tab stays open); Escape with an empty box closes the tab
+
+**Searching**
+
+- [ ] After a short pause the results appear and the counter shows the count (`1 result` / `N results`); typing fast never drops characters or loses focus
+- [ ] Matching ignores letter case; two words must both appear (in any fields), and a query that matches nothing shows `No commands match "…"` and "No results"
+- [ ] The Title, Description, Template, and Cat/Group text are all searched (try a word that appears in only one of them)
+- [ ] Commands whose Title matches are listed first
+- [ ] The dropdown lists All categories, Current Workspace (only when a workspace folder is open), and every category; choosing one narrows the results; deleting the chosen category resets the filter to All
+- [ ] Characters such as `(`, `+`, `.`, `<`, `&` and quotes in the query match literally and never break the page
+- [ ] Typing with an input method (IME) does not cancel the composition while the word is being built
+
+**Highlighting**
+
+- [ ] Matching words are highlighted in the Title, Description, Template, and Cat/Group, in the same color as the editor's find matches, readable in light, dark, and high-contrast themes
+- [ ] A word inside a `${variable}` name is highlighted inside the variable's colored span, which keeps its color
+- [ ] Searching for `span`, `lt`, or `amp` highlights only real text and leaves variables and symbols (`<`, `&`) intact
+
+**Navigating**
+
+- [ ] Down arrow or Enter in the box highlights the first result, then the next; Up arrow or Shift+Enter goes back; both wrap around at the ends and scroll the row into view under the sticky header
+- [ ] The next/previous buttons do the same, and the counter shows `i / N`; Enter never runs a command
+- [ ] Clicking a row highlights it and updates the counter
+
+**Results table and actions**
+
+- [ ] The columns are Title (description in muted text below it), Template, Cat/Group (same text as in the Favorites tab), and Actions
+- [ ] A Current Workspace command shows "Current Workspace" as its category
+- [ ] Run, Use, Copy, Favorite, Edit, Delete, and Explain work from a result; the Favorites and Recent tabs show the change
+- [ ] Hiding an action button in the Commands tab's Columns dropdown also hides it in the results
+- [ ] Editing a command returns to the Search tab with the same query and results, and the edited row is scrolled into view
+- [ ] Deleting or favoriting a result updates the list without moving the search box focus away unexpectedly, and keeps the scroll position
+- [ ] Typing a new query or changing the filter starts the table at the top
+- [ ] Only the table rows scroll; the toolbar and the table header stay fixed
+
+**Disabled states**
+
+- [ ] While the Add or Edit form is open, the header search button and the tab's X button are disabled and Ctrl+F does nothing
+- [ ] While a dialog is showing (Run Confirm, Variable Input, Delete Confirm, AI Settings), Ctrl+F does nothing
+
+**Narrow and wide panels**
+
+- [ ] With a wide panel (above 800px) each result is one row with four columns
+- [ ] Dragging the panel narrower than 800px stacks each result in three rows: Title and Actions, then Cat/Group in small muted text, then the Template at full width; the table header disappears
+- [ ] In the narrow layout there is no horizontal scrollbar, the Cat/Group text never overlaps the Title, and a long template piece with no spaces (for example a filter chain) wraps inside its code box instead of spilling out
+
 ---
 
 ## 2. Recent Tab
@@ -69,7 +129,7 @@
 - [ ] Column visibility preference is restored after reopening the panel (`localStorage`)
 - [ ] Columns to verify individually: **Title**, **Description**, **Command**, **Category**, **Group**, **Help URL**, **Last Run**, **Run Count**
 - [ ] **Action Buttons section** of the same dropdown lists **Favorite**, **Insert**, **Copy** and **Explain**, all checked by default
-- [ ] Unchecking one removes that button from the Actions column of the Commands, Favorites and Recent tabs, and the dropdown stays open
+- [ ] Unchecking one removes that button from the Actions column of the Commands, Favorites, Recent and Search tabs, and the dropdown stays open
 - [ ] Unchecking **Insert** also removes the disabled button of multi-line commands
 - [ ] **Run**, **Edit**, **Delete** and **Go to** buttons are never hidden, and the Favorites tab keeps its **Remove from favorites** button even with **Favorite** unchecked
 - [ ] The Action Buttons choices are restored after reopening the panel (`localStorage`)

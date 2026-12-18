@@ -104,17 +104,7 @@ function renderFavoritesTable(commands) {
             const titleHtml = command.helpUrl
               ? `<a class="cmd-title-link" data-url="${escapeAttr(command.helpUrl)}" data-tooltip="Open documentation">${escapeHtml(command.title)}</a>`
               : `<strong>${escapeHtml(command.title)}</strong>`;
-            const _isWsCmd = isWorkspaceCommand(command.id);
-            const _cat = _isWsCmd
-              ? null
-              : (state.data.categories || []).find(function (c) {
-                  return c.id === command.categoryId;
-                });
-            const _catTitle = _isWsCmd ? "Current Workspace" : _cat ? _cat.title || "" : "";
-            const _groups = _isWsCmd ? state.workspaceCommands.groups || [] : _cat ? _cat.groups || [] : [];
-            const _groupTitle = resolveGroupTitle(command.groupId || "", _groups);
-            const _hasGroup = !!_groupTitle && _groupTitle !== "-";
-            const _catGroupLabel = _catTitle && _hasGroup ? `${_catTitle} / ${_groupTitle}` : _catTitle || (_hasGroup ? _groupTitle : "") || "-";
+            const _catGroupLabel = getCommandCatGroupLabel(command);
             return `
             <tr data-command-id="${escapeAttr(command.id)}"${command.id === uiState.favoritesSelectedCommandRowId ? ' class="selected-command-row"' : ""}>
               <td class="main-t-title-column">${titleHtml}<br><span class="muted">${escapeHtml(command.id)}</span></td>
