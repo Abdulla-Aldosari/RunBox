@@ -1,5 +1,20 @@
 All notable changes to **[RunBox](https://github.com/Abdulla-Aldosari/runbox)** are documented here.<br>
 
+## [2.1.0](https://github.com/Abdulla-Aldosari/runbox/compare/v2.0.2..v2.1.0) - 2026-12-18
+
+### 🚀 Features
+
+- _(search)_ Add a Search tab to find commands across categories - ([8d156f2](https://github.com/Abdulla-Aldosari/runbox/commit/8d156f2574fc59c66e37dd01b40fd53d1d7e10a1))
+- _(ui)_ Move the data file and AI Settings buttons into a gear menu - ([5b5da43](https://github.com/Abdulla-Aldosari/runbox/commit/5b5da431dd64b8c741ac488e1a26c51f2567911f))
+- _(ui)_ Add Toggle variables that insert a value only when switched On - ([0a9300b](https://github.com/Abdulla-Aldosari/runbox/commit/0a9300bb41b1644ff1639c1a1322e3c224e0aede))
+- _(ui)_ Let users hide the Favorite, Insert, Copy and Explain buttons - ([9cadbbc](https://github.com/Abdulla-Aldosari/runbox/commit/9cadbbc5edbb881daf8ac51abcf442338a122d3b))
+
+### 🐛 Bug Fixes
+
+- _(enum-manager)_ Allow an empty value for enum options - ([ac27da0](https://github.com/Abdulla-Aldosari/runbox/commit/ac27da001d9127ab5a5e375c1ca2e65f0d21eb48))
+- _(handlers)_ Allow picking a file path that does not exist yet - ([ebc664c](https://github.com/Abdulla-Aldosari/runbox/commit/ebc664c8266f83b86a59615700f2086a5a22bf9e))
+- _(styles)_ Unify secondary button border across editors - ([2be7752](https://github.com/Abdulla-Aldosari/runbox/commit/2be77526bec68872710e14a9ef2e20167d17406f))
+
 ## [2.0.2](https://github.com/Abdulla-Aldosari/runbox/compare/v2.0.1..v2.0.2) - 2026-11-19
 
 ### 🐛 Bug Fixes
