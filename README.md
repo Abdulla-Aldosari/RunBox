@@ -36,6 +36,12 @@ Names can be up to 40 characters, use letters, numbers, spaces, and `- _ . & + #
 
 ![Categories & Groups](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/categorized-command-management.gif)
 
+#### Show or Hide Action Buttons
+
+Open **Columns** in the Commands tab to choose which optional buttons appear in the **Actions** column: **Favorite**, **Insert**, **Copy**, and **Explain**. Hide the ones you do not use to give the Template column more room. **Run** is always shown, and so are **Edit** and **Delete** where they apply. The choice applies to the Commands, Favorites, Recent, and Search tabs, and is remembered the next time you open the panel.
+
+![Show or Hide Action Buttons](https://raw.githubusercontent.com/Abdulla-Aldosari/repo-assets/refs/heads/main/RunBox/show-hide-action-buttons.gif)
+
 <br>
 
 ### ⚡ Run, Use, or Copy
