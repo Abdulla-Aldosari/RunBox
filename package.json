@@ -188,7 +188,7 @@
           "enumDescriptions": [
             "On first open, uses the active editor's folder (or the first folder if no editor is active). After the user picks a folder from the dropdown, that choice is remembered across sessions for this workspace.",
             "Always uses the folder of the currently active editor when opening the panel. Falls back to the last remembered selection if no editor is active.",
-            "Always uses the first folder in the workspace, regardless of the active editor. The folder selector dropdown is hidden."
+            "Always uses the first folder in the workspace, regardless of the active editor. The folder selector is still shown, but a folder picked from it is not kept: the panel goes back to the first folder."
           ],
           "default": "remember",
           "description": "Controls how the active workspace folder is determined when opening the panel in a multi-root workspace. Has no effect in single-folder workspaces."

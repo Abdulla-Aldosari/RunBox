@@ -23,7 +23,7 @@ All settings are available in the Settings UI (**File → Preferences → Settin
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `"remember"` _(default)_ | On first open, uses the active editor's folder (or the first folder if no editor is active). After you pick a folder from the dropdown, that choice is remembered across sessions for this specific workspace. |
 | `"followEditor"`         | Always uses the folder of the currently active text editor when opening the panel. Falls back to the last remembered selection if no editor is active.                                                         |
-| `"alwaysFirst"`          | Always uses the first folder listed in the workspace. The folder selector dropdown is hidden.                                                                                                                  |
+| `"alwaysFirst"`          | Always uses the first folder listed in the workspace. The folder selector is still shown, but a folder picked from it is not kept: the panel goes back to the first folder.                                    |
 
 > **Note:** In single-folder workspaces, this setting has no effect because the only folder is always used.
 
