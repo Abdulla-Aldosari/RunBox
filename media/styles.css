@@ -4222,3 +4222,12 @@ mark.search-hit {
     padding-top: 0;
   }
 }
+
+/* ===== Commands toolbar in a narrow panel: icons only ===== */
+/* The text of the four toolbar buttons is hidden; each keeps its icon, its tooltip and an aria-label. */
+@media (max-width: 900px) {
+  .commands-toolbar .btn-label,
+  .commands-toolbar .col-toggle-btn-label {
+    display: none;
+  }
+}

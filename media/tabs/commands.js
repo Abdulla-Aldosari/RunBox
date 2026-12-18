@@ -28,10 +28,10 @@ function renderCommandsTab(selectedCategory) {
       <div class="row align-items-center commands-toolbar">
         <h2 class="pb-5">Commands Browser</h2>
         ${renderCustomCategorySelect()}
-        <button class="btn small secondary ml-auto${uiState.sortingMode ? " sort-btn-active" : ""}" id="btn-toggle-sort" data-tooltip="${uiState.sortingMode ? "Click to exit sort mode" : "Drag to reorder commands"}">${icons.sort} ${uiState.sortingMode ? "Done Sorting" : "Sort"}</button>
+        <button class="btn small secondary ml-auto${uiState.sortingMode ? " sort-btn-active" : ""}" id="btn-toggle-sort" aria-label="${uiState.sortingMode ? "Done Sorting" : "Sort"}" data-tooltip="${uiState.sortingMode ? "Click to exit sort mode" : "Drag to reorder commands"}">${icons.sort} <span class="btn-label">${uiState.sortingMode ? "Done Sorting" : "Sort"}</span></button>
         ${renderColumnToggleDropdown()}
-        <button class="btn small secondary ai-create-btn" id="btn-add-with-ai" data-tooltip="${uiState.selectedGroupId === "all" ? "Select a specific group first" : "Generate a command using AI"}" ${uiState.selectedGroupId === "all" || uiState.sortingMode ? "disabled" : ""}>${icons.sparkles} Add with AI</button>
-        <button class="btn small secondary" id="btn-add-new-command" data-tooltip="Add a new command" ${uiState.sortingMode ? "disabled" : ""}>${icons.add} Add New Command</button>
+        <button class="btn small secondary ai-create-btn" id="btn-add-with-ai" aria-label="Add with AI" data-tooltip="${uiState.selectedGroupId === "all" ? "Select a specific group first" : "Generate a command using AI"}" ${uiState.selectedGroupId === "all" || uiState.sortingMode ? "disabled" : ""}>${icons.sparkles} <span class="btn-label">Add with AI</span></button>
+        <button class="btn small secondary" id="btn-add-new-command" aria-label="Add New Command" data-tooltip="Add a new command" ${uiState.sortingMode ? "disabled" : ""}>${icons.add} <span class="btn-label">Add New Command</span></button>
       </div>
       <div class="group-tags-row${uiState.sortingMode ? " sort-disabled-wrap" : ""}">
         <span class="groups-label">Groups:</span>
@@ -114,7 +114,7 @@ function renderColumnToggleDropdown() {
 
   return `
     <div class="cs-wrap${uiState.sortingMode ? " sort-disabled-wrap" : ""}" id="col-toggle-wrap">
-      <button class="cs-btn cs-btn-col-toggle" type="button" aria-haspopup="menu" aria-expanded="false" id="col-toggle-btn" data-tooltip="Show/Hide Columns">
+      <button class="cs-btn cs-btn-col-toggle" type="button" aria-haspopup="menu" aria-expanded="false" id="col-toggle-btn" aria-label="Show/Hide Columns" data-tooltip="Show/Hide Columns">
         ${icons.column}
         <span class="cs-btn-label col-toggle-btn-label">Columns</span>
         ${icons.chevron}
